@@ -2364,7 +2364,7 @@ header {
   font-size: 20px; line-height: 1; vertical-align: middle; margin-left: 8px;
   opacity: 0.7; transition: opacity 0.15s ease, transform 0.05s ease;
 }
-.review-speak:hover { opacity: 1; }
+@media (hover: hover) { .review-speak:hover { opacity: 1; } }
 .review-speak:active { transform: scale(0.9); }
 .review-speak-sm { font-size: 14px; margin-left: 6px; }
 
@@ -2398,7 +2398,7 @@ header {
   width: 100%;
   text-align: center;
 }
-.review-flip:hover { border-color: var(--accent); color: var(--accent); background: rgba(193,127,59,0.04); }
+@media (hover: hover) { .review-flip:hover { border-color: var(--accent); color: var(--accent); background: rgba(193,127,59,0.04); } }
 
 .review-answer {
   width: 100%;
@@ -6450,7 +6450,7 @@ button.rh-due-badge-btn:active { transform: none; }
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.review-undo:hover { color: var(--accent); }
+@media (hover: hover) { .review-undo:hover { color: var(--accent); } }
 /* 再挑戦パスの「次へ →」＝採点ボタンの代わりに1つだけ置く（.review-flip の見た目を流用） */
 .review-next { min-width: 60%; }
 
@@ -7228,7 +7228,8 @@ body:has(.trial-flow) .app-tmdb-footer { padding-bottom: calc(12px + env(safe-ar
   --rc-pos-ink: #5b4fd4;
   --rc-pos-bg: rgba(91, 79, 212, 0.08);
   --rc-speak-bg: #fffaf2;
-  --rc-speak-line: rgba(138, 75, 31, 0.3);
+  --rc-speak-line: rgba(138, 75, 31, 0.7); /* 押せる札の枠＝紙の色と 3.3:1（2026-12-08・前は 0.3＝1.6:1） */
+  --rc-box-line: rgba(138, 75, 31, 0.3); /* 押せない箱（関連語の1行）の枠は前のまま淡く */
   --rc-fail-bg: #fbe9ea; --rc-fail-line: #e3a3b0; --rc-fail-ink: #a3364d; --rc-fail-sub: #6b4a52;
   --rc-hard-bg: #fcf1db; --rc-hard-line: #e6c37a; --rc-hard-ink: #8a5a00; --rc-hard-sub: #6b5530;
   --rc-easy-bg: #e6f4ec; --rc-easy-line: #93cfb3; --rc-easy-ink: #1d6e4c; --rc-easy-sub: #3f5f50;
@@ -7257,7 +7258,8 @@ html[data-theme="dark"] .review-cinema {
   --rc-pos-ink: #c3bcff;
   --rc-pos-bg: rgba(139, 128, 255, 0.14);
   --rc-speak-bg: #2d231a;
-  --rc-speak-line: rgba(240, 184, 102, 0.35);
+  --rc-speak-line: rgba(240, 184, 102, 0.55); /* ダーク: 紙 3.3:1・聞くの地 3.6:1（2026-12-08・前は 0.35＝2.2:1） */
+  --rc-box-line: rgba(240, 184, 102, 0.35);
   --rc-fail-bg: #3a2324; --rc-fail-line: rgba(228, 112, 138, 0.55); --rc-fail-ink: #f2a0b2; --rc-fail-sub: #d8bfc4;
   --rc-hard-bg: #3a2e1a; --rc-hard-line: rgba(224, 180, 80, 0.55); --rc-hard-ink: #f0cc7a; --rc-hard-sub: #d9cba8;
   --rc-easy-bg: #1d332b; --rc-easy-line: rgba(76, 199, 155, 0.55); --rc-easy-ink: #86e0bd; --rc-easy-sub: #bdd8cc;
@@ -7325,7 +7327,7 @@ html.cl-review-lock .app-tmdb-footer { display: none; }
 .rc-ticket-head { height: 40px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 14px 0 6px; }
 /* 上段は1行（オーナー 2026-11-07）。「↩ 戻る」は短く・押せる大きさは保つ／作品名は長ければ「…」 */
 .rc-undo { flex: none; min-width: 64px; height: 36px; border: none; background: none; padding: 0 8px; font: inherit; font-size: 13px; color: var(--rc-muted); cursor: pointer; white-space: nowrap; text-align: left; }
-.rc-undo:hover { color: var(--rc-word); }
+@media (hover: hover) { .rc-undo:hover { color: var(--rc-word); } }
 .rc-work { margin-left: auto; flex: 0 1 auto; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--rc-muted); min-width: 0; white-space: nowrap; }
 .rc-work svg { flex: none; }
 .rc-work-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -7342,7 +7344,7 @@ html.cl-review-lock .app-tmdb-footer { display: none; }
   height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rc-speak-line); background: var(--rc-speak-bg);
   display: inline-flex; align-items: center; gap: 6px; color: var(--rc-word); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
 }
-.rc-speak:active { transform: scale(0.96); }
+
 
 /* 表：語が主役・下半分は「思い出してから開く」誘導（大きな空白を残さない） */
 .rc-front-main { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 0 20px; }
@@ -7376,7 +7378,7 @@ html.cl-review-lock .app-tmdb-footer { display: none; }
   align-self: center; margin-top: 8px; /* 和訳との間＝並びの間隔 10px＋8px＝18px（オーナー 2026-11-07） */ height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--rc-speak-line); background: var(--rc-speak-bg);
   display: inline-flex; align-items: center; gap: 6px; color: var(--rc-word); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
 }
-.rc-speak-ex:active { transform: scale(0.96); }
+
 
 /* 近い意味の、学んだ語（復習のカードの裏・関連語がある語だけ・2026-11-17 オーナー決定）。
    カードの大きさ・点線の描き方・3つのボタンの位置は変えない。語の場所は伸ばさず（字も少し小さく）、出所の行の下・カードの下に置く。
@@ -7393,8 +7395,8 @@ html.cl-review-lock .app-tmdb-footer { display: none; }
 .rc-rel-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .rc-rel-chip { height: 34px; max-width: 100%; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rc-speak-line); background: var(--rc-paper); color: var(--rc-ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rc-rel-chip.is-open { background: var(--rc-speak-bg); border-color: var(--rc-word); color: var(--rc-word); }
-.rc-rel-chip:active { transform: scale(0.96); }
-.rc-rel-detail { padding: 7px 12px; border-radius: 12px; background: var(--rc-speak-bg); border: 1px solid var(--rc-speak-line); font-size: 13px; line-height: 1.45; color: var(--rc-soft); }
+
+.rc-rel-detail { padding: 7px 12px; border-radius: 12px; background: var(--rc-speak-bg); border: 1px solid var(--rc-box-line); font-size: 13px; line-height: 1.45; color: var(--rc-soft); }
 .rc-rel-detail b { font-family: 'Playfair Display', serif; font-size: 16px; color: var(--rc-ink); margin-right: 4px; }
 .rc-rel-def { margin-right: 8px; }
 .rc-rel-work { font-size: 12px; color: var(--rc-muted); white-space: nowrap; }
@@ -7422,8 +7424,7 @@ html.cl-review-lock .app-tmdb-footer { display: none; }
   mask: radial-gradient(circle at 50% 0, transparent 7px, #000 7.5px) top / 100% 51% no-repeat,
     radial-gradient(circle at 50% 100%, transparent 7px, #000 7.5px) bottom / 100% 51% no-repeat;
 }
-.rc-rate { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0 4px; transition: transform 0.08s ease; }
-.rc-rate:active { transform: scale(0.97); }
+.rc-rate { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0 4px; }
 .rc-rate-emoji { font-size: 22px; line-height: 1; }
 .rc-rate-label { font-size: 15px; font-weight: 700; white-space: nowrap; }
 .rc-rate-sub { font-size: 12px; white-space: nowrap; }
@@ -7437,7 +7438,11 @@ html.cl-review-lock .app-tmdb-footer { display: none; }
 .rc-rate-easy .rc-rate-label { color: var(--rc-easy-ink); }
 .rc-rate-easy .rc-rate-sub { color: var(--rc-easy-sub); }
 .rc-flip { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--rc-flip-bg); color: var(--rc-flip-ink); font-size: 17px; font-weight: 700; }
-.rc-flip:active { transform: scale(0.99); }
+/* ★2026-12-08 押した時の手ざわりをそろえる（復習・学ぶのカードの押せるもの）: 押すと 0.96 まで沈み、150ms ease-out で戻る。
+   押せない状態は縮まない。動きを減らす設定の時は沈むだけ（戻りの動きなし）。カードのめくり・スワイプの動きは変えない */
+:is(.rc-rate, .rc-flip, .rc-speak, .rc-speak-ex, .rc-rel-chip, .word-marks.is-icon button) { transition: transform 150ms ease-out; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+:is(.rc-rate, .rc-flip, .rc-speak, .rc-speak-ex, .rc-rel-chip, .word-marks.is-icon button):active:not(:disabled) { transform: scale(0.96); }
+@media (prefers-reduced-motion: reduce) { :is(.rc-rate, .rc-flip, .rc-speak, .rc-speak-ex, .rc-rel-chip, .word-marks.is-icon button) { transition: none; } }
 .review-cinema .review-swipe-hint, .review-cinema .review-key-hint { color: var(--rc-soft); }
 .rc-hint-spacer { visibility: hidden; }
 @media (hover: hover) and (pointer: fine) {
@@ -7532,7 +7537,7 @@ html[data-theme="dark"] .review-cinema {
   color: var(--text);
   cursor: pointer;
 }
-.review-wordbook-link:hover { background: rgba(120, 120, 128, 0.08); }
+@media (hover: hover) { .review-wordbook-link:hover { background: rgba(120, 120, 128, 0.08); } }
 /* 単語帳の節見出し・案内・初回の整理 */
 .wb-section { margin-bottom: 18px; }
 .wb-section-h { font-size: 15px; font-weight: 700; margin: 6px 2px 10px; color: var(--text); }
@@ -7583,17 +7588,25 @@ html[data-theme="dark"] .htw-label { color: #f48fb1; }
 /* 夕焼けシネマの裏: ★ 覚えたい／♡ この例文を保存＝カードの右上（「↩ 戻る」の反対側）にアイコンだけで（オーナー 2026-11-07）。
    押せる領域は 44×44・間 8px。上段の高さ（40px）は変えない＝上下 4px ずつはみ出させる（余白をためない）。
    付けた色は .btn-wordbook-star.is-on／.btn-like-example.is-on の値（コントラスト確認済み）をそのまま使う */
-.rc-ticket-head .word-marks.is-icon { margin: -4px -6px -4px auto; flex-wrap: nowrap; gap: 8px; }
+.rc-ticket-head .word-marks.is-icon { margin: -4px -4px -4px auto; flex-wrap: nowrap; gap: 6px; min-width: 0; }
+/* ★2026-12-08: 名前つきの札（見た目 32px＝.wm-pill・押せる領域は button の 44px）。付けた状態は塗りのアイコン＋淡い地＋枠の色 */
 .word-marks.is-icon button {
-  width: 44px; height: 44px; padding: 0; margin: 0; border: 0; border-radius: 50%;
+  height: 44px; padding: 0; margin: 0; border: 0; border-radius: 999px;
   display: inline-flex; align-items: center; justify-content: center;
-  background: transparent; color: var(--rc-muted, var(--text-muted)); cursor: pointer;
+  background: transparent; color: var(--rc-word, var(--text)); cursor: pointer; font: inherit;
 }
-.word-marks.is-icon button:hover { color: var(--rc-word, var(--text)); }
-.word-marks.is-icon button:active { transform: scale(0.92); }
+.word-marks.is-icon .wm-pill {
+  height: 32px; padding: 0 11px 0 9px; border-radius: 999px; border: 1px solid var(--rc-speak-line, var(--border)); background: var(--rc-speak-bg, transparent);
+  display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; white-space: nowrap; line-height: 1;
+}
+.word-marks.is-icon .wm-pill .li-ic { width: 15px; height: 15px; flex: none; }
 .word-marks.is-icon button:disabled { opacity: 0.6; cursor: default; }
-/* 付けた状態は塗りの色だけで示す（ダークの ♥ の地の色の円も出さない＝★と見た目をそろえる） */
 .word-marks.is-icon button.is-on, html[data-theme="dark"] .word-marks.is-icon button.is-on { background: transparent; border-width: 0; }
+.word-marks.is-icon .btn-wordbook-star.is-on .wm-pill { border-color: rgba(245, 197, 24, 0.75); background: rgba(245, 197, 24, 0.14); }
+.word-marks.is-icon .btn-like-example.is-on .wm-pill { border-color: rgba(220, 70, 110, 0.6); background: rgba(220, 70, 110, 0.10); }
+html[data-theme="dark"] .word-marks.is-icon .btn-wordbook-star.is-on .wm-pill { border-color: rgba(230, 184, 74, 0.6); background: rgba(230, 184, 74, 0.12); }
+html[data-theme="dark"] .word-marks.is-icon .btn-like-example.is-on .wm-pill { border-color: rgba(244, 143, 177, 0.55); background: rgba(244, 143, 177, 0.12); }
+@media (hover: hover) { .word-marks.is-icon button:not(:disabled):hover .wm-pill { background: var(--rc-paper-2, var(--surface2)); } }
 /* 従来カード・予習カードの ★／♡ も高さ 44px に（② タップしやすさ） */
 .word-marks.is-compact .btn-srs-skip { min-height: 44px; padding: 0 12px; font-size: 13px; }
 .word-marks .btn-like-example { border-radius: 999px; }

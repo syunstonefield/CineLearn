@@ -10,6 +10,8 @@ import { useState } from 'react';
 //   short: 夕焼けシネマの狭い幅（SE 375×667）向けに ♡ の文言を「♡ 保存／♥ 保存済み」に（aria-label・title は長いまま・復習・クイズ部門 2026-11-07）。
 //   icon: 夕焼けシネマの裏の右上（「↩ 戻る」の反対側）に置く、アイコンだけの小さなボタン（押せる領域 44px）。
 //     「例文を聞く」との押し間違いを減らし画面をすっきりさせる（オーナー 2026-11-07）。文言は aria-label・title に残す。
+//     ★2026-12-08 オーナー決定: アイコンだけだと何が起こるか分からない → 名前つきの小さな札（「☆ 覚えたい」「♡ 例文を保存」）に。
+//     見た目の高さは 32px・押せる領域は 44px のまま（.wm-pill が見た目）。場所は右上のまま。
 //   押している間は両方押せなくする（★と♡をほぼ同時に押すと read-modify-write が競合して★が付かないことがあった）。
 export default function WordMarks({ starred, liked, canLike = true, onStar, onLike, compact = false, short = false, icon = false }) {
   const [busy, setBusy] = useState(false);
@@ -41,7 +43,10 @@ export default function WordMarks({ starred, liked, canLike = true, onStar, onLi
           }}
         >
           {icon ? (
-            <IconStar filled={!!starred} size={22} />
+            <span className="wm-pill">
+              <IconStar filled={!!starred} size={15} />
+              覚えたい
+            </span>
           ) : (
             <>
               <IconStar filled={!!starred} /> 覚えたい
@@ -63,7 +68,10 @@ export default function WordMarks({ starred, liked, canLike = true, onStar, onLi
           }}
         >
           {icon ? (
-            <IconHeart filled={!!liked} size={22} />
+            <span className="wm-pill">
+              <IconHeart filled={!!liked} size={15} />
+              {liked ? '保存済み' : '例文を保存'}
+            </span>
           ) : (
             <>
               <IconHeart filled={!!liked} />{' '}
