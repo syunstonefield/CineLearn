@@ -199,7 +199,7 @@ const MARKUP = `
       <div class="step-card">
         <div class="step-num">2</div>
         <div class="step-icon">${lineIcon('openBook')}</div>
-        <h3>単語を学んでドラマへ</h3>
+        <h3>カードでめくって、ドラマへ</h3>
         <p>「カードでめくる」で1枚ずつ答えたら、あとは再生ボタンを押してストーリーを楽しむだけ。答えた単語は、次の日からの復習に並びます。</p>
       </div>
       <div class="step-card">
