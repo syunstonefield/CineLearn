@@ -24,9 +24,6 @@ import PlusNote from './PlusNote';
 import { IconWarning, IconCheck } from './icons/LineIcons';
 import { getSession } from '@/lib/supabase';
 
-// 予習カードで最初に見せる語数の選択肢（0＝全部）。
-const PREP_CORE_OPTIONS = [15, 30, 0];
-const prepCoreLabel = (v) => (v === 0 ? '全部' : `${v}語`);
 import { usageOptedOut, setUsageOptOut } from '@/lib/usage';
 import { LEARN_SETTINGS_GROUP } from '@/lib/reviewBreak';
 
@@ -73,8 +70,7 @@ export default function SettingsScreen() {
   // 単語リストで「追加した単語」を本編の語と混ぜて📍時刻順に並べるか（既定=混ぜる）。
   // オフなら従来どおり「✏️ 追加した単語」セクションとして末尾にまとめる。
   const mergeAdded = settings.mergeAddedWords !== false;
-  // 予習カードで最初に見せる語数（15/30/全部=0）。未設定は15。残りは「残りも見る」で任意。
-  const prepCore = PREP_CORE_OPTIONS.includes(settings.prepCoreCount) ? settings.prepCoreCount : 15;
+  // 「単語を学ぶ」のカードの枚数（prepCoreCount）の設定は 2026-12-12 動線の簡略化で廃止。保存済みの値は消さず、読まないだけ。
   // 毎日の復習の語数（今日の復習にだけ効く・正式版ではプラス）。未設定は20。
   const reviewCount = normalizeReviewCount(settings.dailyReviewCount);
   const reviewCountAccess = featureAccess('reviewCount', plan);
@@ -304,27 +300,6 @@ export default function SettingsScreen() {
               <div className="settings-section-title">音声の自動再生</div>
               <div className="tier-toggle-list">
                 <AutoplaySettingRow />
-              </div>
-            </div>
-            {/* 「単語を学ぶ」のカードの枚数（無料・端末設定・lib/cardDeck.js）。その端末で初めては5枚・2回目からこの枚数（2026-11-12 言葉を「単語を学ぶ」にそろえた）。 */}
-            <div className="settings-section">
-              <div className="settings-section-title">「単語を学ぶ」のカードの枚数</div>
-              <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 8, lineHeight: 1.7 }}>
-                「単語を学ぶ」で1回に答えるカードの枚数です。重要な語から並びます。その端末で初めての時は5枚から始まり、2回目からこの枚数になります。残りは、終わりの画面の「残りの単語も見る」から続けられます。
-              </div>
-              <div className="rc-options" role="radiogroup" aria-label="「単語を学ぶ」のカードの枚数">
-                {PREP_CORE_OPTIONS.map((v) => (
-                  <button
-                    key={String(v)}
-                    type="button"
-                    role="radio"
-                    aria-checked={prepCore === v}
-                    className={'rc-option' + (prepCore === v ? ' is-on' : '')}
-                    onClick={() => updateSettings({ prepCoreCount: v })}
-                  >
-                    {prepCoreLabel(v)}
-                  </button>
-                ))}
               </div>
             </div>
 
