@@ -1213,6 +1213,12 @@ export default function VocabScreen() {
       onFinish: (answered, opts = {}) => {
         trackUsage((answered?.length || 0) >= deck.length ? 'learn_done' : 'learn_quit');
         reloadSrs();
+        // カードの右上の「単語リスト」＝終わりの画面を挟まず単語リストへ（④の reason: 'list'）
+        if (opts.reason === 'list') {
+          setCardDone(null);
+          setView('list');
+          return;
+        }
         // 区切りの行「4択クイズで確かめる」「観に行く」
         if (opts.go === 'quiz') {
           setCardDone(null);
@@ -2516,7 +2522,7 @@ export default function VocabScreen() {
               if (
                 !confirm(
                   `「${drama.title}」を学習中から外しますか？\n` +
-                    `まだ復習していない語が「今日の復習」と覚えた数の母数から外れます。\n` +
+                    `まだ復習していない語が「今日のカード」と覚えた数の母数から外れます。\n` +
                     `覚えた・マスターの記録と単語リストは残り、作品を開き直すと元に戻ります。`
                 )
               )
@@ -2535,6 +2541,7 @@ export default function VocabScreen() {
             クイズは問題が作れない時（canQuiz）は押せない見た目にして理由を一言。 */}
         {showVocab && sortedVocab.length > 0 && view === 'list' && (
           <div className="vs-bar-wrap">
+            {!quizOk && <p className="vs-bar-note vs-bar-note-quiz">この話は、まだクイズを作れません</p>}
             {deckNum.due + deckNum.fresh === 0 && (
               <div className="vs-bar-note">
                 <span>この話のカードは、今日はここまでです</span>
@@ -2564,7 +2571,7 @@ export default function VocabScreen() {
                 onClick={() => goToQuiz({ from: 'list', base: 'list' })}
               >
                 <span className="vs-bar-main">4択クイズ</span>
-                <span className="vs-bar-sub">{quizOk ? '5問で確かめる' : '例文が足りません'}</span>
+                <span className="vs-bar-sub">{quizOk ? '4択で確かめる' : 'まだ作れません'}</span>
               </button>
             </div>
           </div>

@@ -8933,3 +8933,5 @@ html[data-theme="dark"] .vs-bar-again { color: var(--accent); }
 .ch-counts { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .ch-count { padding: 4px 10px; border-radius: 999px; background: var(--surface2); font-size: 12.5px; color: var(--text-muted); }
 .ch-done-rows { width: 100%; }
+.vs-bar-note-quiz { margin: -2px 0 4px; justify-content: flex-end; }
+html.cl-vocab-bar #screen-4 .screen-inner { padding-bottom: 0; } /* 帯がいちばん下＝下のタブ分の余白は要らない */
