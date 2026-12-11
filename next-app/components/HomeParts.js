@@ -52,7 +52,9 @@ function AgainRow({ again, onAgain }) {
   );
 }
 
-// 今日の復習の札（白い札・数の円・題・学習した日の小さな表示・主ボタン）。終えた後も同じ場所に「もう一度」を残す。
+// 今日のカードの札（白い札・数の円・題・下の文・主ボタン）。終えた後も同じ場所に「もう一度」を残す。
+//   言葉（動線の簡略化 案A・オーナー決定 2026-12-12）: 題「今日のカード」・下の文「全部の作品から・復習できる語 N」・ボタン「カードでめくる」・完了「今日のカードは完了」。
+//   N＝今までの今日の復習の語数（数え方・出す語・利用統計の名前は変えない）。学習した日の行は、出す時は完了の札の小さな文字だけ。
 //   学習した日（累計・オーナー決定 2026-11-13）: 連続日数（🔥 N日連続）はやめた＝責める・急がせる表示にしない。
 //   薄い緑の芽の線の絵＋「学習した日 N日」（1日目が今日の時だけ「今日が1日目」）。0日は今の文のまま。数え方は lib/studiedDays.js。
 export function HomeTodayCard({ studied, todayCount, weekStats, onStart, again, onAgain }) {
@@ -63,7 +65,6 @@ export function HomeTodayCard({ studied, todayCount, weekStats, onStart, again, 
       {line}
     </span>
   ) : null;
-  const leadText = daysNode || '予習した語を、復習で覚えていきましょう';
   if (todayCount > 0) {
     return (
       <section className="hm-card hm-today" aria-labelledby="hm-today-h">
@@ -73,12 +74,12 @@ export function HomeTodayCard({ studied, todayCount, weekStats, onStart, again, 
             <small>語</small>
           </div>
           <div className="hm-today-tx">
-            <h2 id="hm-today-h">今日の復習</h2>
-            <p>{leadText}</p>
+            <h2 id="hm-today-h">今日のカード</h2>
+            <p>全部の作品から・復習できる語 {todayCount}</p>
           </div>
         </div>
-        <button type="button" className="btn-primary hm-today-btn" onClick={onStart} aria-label={`今日の復習 ${todayCount}語をはじめる`}>
-          復習をはじめる
+        <button type="button" className="btn-primary hm-today-btn" onClick={onStart}>
+          カードでめくる
         </button>
         <AgainRow again={again} onAgain={onAgain} />
       </section>
@@ -86,9 +87,9 @@ export function HomeTodayCard({ studied, todayCount, weekStats, onStart, again, 
   }
   const week = weekStats?.reviewedThisWeek || 0;
   return (
-    <section className="hm-card hm-today" aria-label="今日の復習">
+    <section className="hm-card hm-today" aria-label="今日のカード">
       <div className="hm-done">
-        今日の復習は完了 <IconCheck />
+        今日のカードは完了 <IconCheck />
         <small>
           {daysNode}
           {daysNode && week > 0 ? '　' : ''}
