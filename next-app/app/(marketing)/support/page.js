@@ -49,13 +49,13 @@ export default function SupportPage() {
           <a href={STORE_URL} target="_blank" rel="noopener" style={a}>Chrome Web Store</a>
           {' '}から <strong>拡張機能「CineLearn」</strong> を追加します（「Chrome に追加」を押すだけ）。
           <br />
-          ※ 拡張機能は PC の Chrome / Edge 専用です。スマホは学習アプリで予習・復習・テストに使えます。
+          ※ 拡張機能は PC の Chrome / Edge 専用です。スマホは学習アプリでカード・復習・クイズに使えます。
         </li>
         <li style={li}>
           学習アプリ（
           <a href="https://cinelearn-next.vercel.app/app" style={a}>cinelearn-next.vercel.app</a>
           ）を開き、ログインします。拡張機能で集めた単語をアプリに届けるには<strong>ログインが必須</strong>です
-          （ローカルのみの利用は予習・復習向け）。
+          （ローカルのみの利用はカード・復習向け）。
           <br />
           ※ ログインした状態で学習アプリを一度開くと、拡張機能にログインが引き継がれます（拡張側での入力は不要です）。
         </li>
