@@ -1,6 +1,6 @@
 'use client';
 
-import { IconCheck, IconStar, IconPencil, IconRepeat, IconTarget, IconOpenBook, IconClapper, IconTv, IconCalendar, IconWarning, IconClose, MarkText } from './icons/LineIcons';
+import { IconCheck, IconStar, IconPencil, IconClapper, IconTv, IconCalendar, IconWarning, IconClose, MarkText } from './icons/LineIcons';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from './AppProvider';
 import VocabItem from './VocabItem';
@@ -9,8 +9,8 @@ import { cefrHintOf } from '@/lib/cefrHint';
 import GenLoading from './GenLoading';
 import { EpisodeSelect } from './EpisodeSelect';
 import { useScreenFit } from '@/lib/screenFit';
-import { CardHome, CardDone } from './CardHome';
-import { cardCandidates, cardCount, takeCards, seenCount, CARDS_FIRST_DONE_KEY } from '@/lib/cardDeck';
+import { CardDone } from './CardHome';
+import { seenCount, unifiedDeck, deckCounts } from '@/lib/cardDeck';
 import { countDueTomorrow, pickDueTomorrowWord } from '@/lib/tomorrowPreview';
 import {
   loadSrs,
@@ -161,7 +161,7 @@ export default function VocabScreen() {
   // 全エピソードのリスト一括削除（警告画面: null=閉 / {impact}=開）。bulkTick は削除後の再集計用。
   const [bulkDel, setBulkDel] = useState(null);
   const [bulkTick, setBulkTick] = useState(0);
-  const [genBtn, setGenBtn] = useState({ text: '単語を学ぶ →', disabled: true, hidden: false });
+  const [genBtn, setGenBtn] = useState({ text: '単語リストを作る', disabled: true, hidden: false });
   const [vocab, setVocab] = useState([]);
   const [source, setSource] = useState('');
   const [extWords, setExtWords] = useState([]);
@@ -186,7 +186,6 @@ export default function VocabScreen() {
   const [epSheet, setEpSheet] = useState(false);
   // 下部の操作バーを「いま開いているリストの間だけ」閉じる（2026-10-18 オーナー要望）。
   // 設定には保存しない＝別の話を開く／リロードで必ず戻る。全ユーザーに毎回出す前提。
-  const [barHidden, setBarHidden] = useState(false);
   const [historyId, setHistoryId] = useState(null);
   // 予習エンジン：下部3択ゾーンの表示フラグ。新規生成(onGenerate)成功時だけ true。
   // saved 再表示・error・soon・generating では出さない（finish line でなく launch ramp）。
@@ -201,14 +200,13 @@ export default function VocabScreen() {
   //   行の「学ぶ」の札から開いた時は、単語リストを開いてすぐ単語のカード（autoCardsRef）。
   const [vocabStart] = useState(() => takeVocabStart?.() || null);
   //   vocabStart.base＝クイズから単語リストへ戻った時の、もともとの始めの画面（'cards' なら単語リストの上に「← 戻る」を残す）。
-  const startViewRef = useRef(
-    vocabStart?.base ||
-      (vocabStart?.view === 'list' || prevScreen === 'collection' || prevScreen === 'review-hub' ? 'list' : 'cards')
-  );
+  //   動線の簡略化 案A（2026-12-12 オーナー決定）: 行き先は単語リストに一本化（作品の画面 CardHome は使わない）。
+  //   'cards' は終わりの画面（cardDone）を出している時だけ。
+  const startViewRef = useRef('list');
   const autoCardsRef = useRef(!!vocabStart?.cards);
   // 「学ぶ」の札から開いた時は、カードが開くまで後ろ（読み込み中・単語リスト）を見せない（2026-11-12 オーナー指摘＝一瞬 単語リストが映る）。
   const [autoCover, setAutoCover] = useState(!!vocabStart?.cards);
-  const [view, setView] = useState(vocabStart?.view === 'list' ? 'list' : startViewRef.current);
+  const [view, setView] = useState('list');
   // 最後に読み込んだ話（話が変わった時だけ始めの画面へ戻す＝クイズから単語リストへ戻った時などに、最初の読み込みで作品の画面へ戻さない）
   const loadedEpRef = useRef(null);
   const [cardDone, setCardDone] = useState(null); // { answered:[…] }＝カードを終えた画面
@@ -240,7 +238,7 @@ export default function VocabScreen() {
     if (resume && (phase === 'soon' || phase === 'error')) {
       // 本人の意図は「ログインして作る」なので、ボタンをもう一度押させずに生成へ進む
       setMessage('ログインしました。単語リストを作成します…');
-      setGenBtn({ text: '単語を学ぶ →', disabled: false, hidden: false });
+      setGenBtn({ text: '単語リストを作る', disabled: false, hidden: false });
       setPhase('ready');
       onGenerate();
       return;
@@ -248,8 +246,8 @@ export default function VocabScreen() {
     // 別経路のログイン: カタログ外（soon）は解除されるので生成ボタンを出し直す（サーバが再判定する）
     if (phase === 'soon') {
       setPhase('ready');
-      setMessage('ログインしました。「単語を学ぶ」で単語リストを作れます');
-      setGenBtn({ text: '単語を学ぶ →', disabled: false, hidden: false });
+      setMessage('ログインしました。「単語リストを作る」で単語リストを作れます');
+      setGenBtn({ text: '単語リストを作る', disabled: false, hidden: false });
     } else if (genNote?.login) {
       setMessage('ログインしました。「単語を再生成」で続けられます');
     }
@@ -388,10 +386,9 @@ export default function VocabScreen() {
   useLayoutEffect(() => {
     if (!justGenerated) return;
     if (!drama || phase !== 'vocab' || !sortedVocab.length) return;
-    // リストができた直後は、カードを自動で始めず作品の画面（CardHome）を出す（2026-11-14 オーナー決定 案B）。
-    //   「単語を学ぶ」を押して始める＝初めての時と2回目からで同じ流れ（初めては5枚＝今の数え方のまま）。
+    // リストができた直後は単語リストを出す（動線の簡略化 案A・2026-12-12 オーナー決定）。カードは下の帯の「カードでめくる」から。
     setCardDone(null);
-    setView('cards');
+    setView('list');
     setJustGenerated(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [justGenerated, phase, sortedVocab]);
@@ -512,8 +509,8 @@ export default function VocabScreen() {
         setStatusText(drama.type === 'movie' ? '映画' : `Season ${se} Episode ${ep}`);
         setVocab([]);
         setPhase('empty');
-        setMessage('「単語を学ぶ」でAIが単語リストをつくります');
-        setGenBtn({ text: '単語を学ぶ →', disabled: false, hidden: false });
+        setMessage('「単語リストを作る」を押すと、AIがこの話の単語リストをつくります');
+        setGenBtn({ text: '単語リストを作る', disabled: false, hidden: false });
         loadExtWords(se, ep, []);
         return true;
       }
@@ -620,8 +617,8 @@ export default function VocabScreen() {
         if (r.found) {
           setStatusText(label('字幕あり'));
           setPhase('ready');
-          setMessage('「単語を学ぶ」を押してください');
-          setGenBtn({ text: '単語を学ぶ →', disabled: false, hidden: false });
+          setMessage('「単語リストを作る」を押してください');
+          setGenBtn({ text: '単語リストを作る', disabled: false, hidden: false });
         } else {
           setStatusText(label('⚠ 字幕なし'));
           setPhase('nosub');
@@ -642,7 +639,7 @@ export default function VocabScreen() {
             : '字幕の確認に失敗しました。時間をおいてもう一度お試しください。'
         );
         // 確認に失敗しただけなので生成は試せる（サーバ側で改めて字幕を探す）
-        setGenBtn({ text: '単語を学ぶ →', disabled: false, hidden: false });
+        setGenBtn({ text: '単語リストを作る', disabled: false, hidden: false });
       }
       if (myReq === reqId.current) loadExtWords(se, ep, []);
     },
@@ -665,7 +662,7 @@ export default function VocabScreen() {
       setCardDone(null);
       setNotShared(false);
       setGenNote(null);
-      setGenBtn({ text: '単語を学ぶ →', disabled: true, hidden: false });
+      setGenBtn({ text: '単語リストを作る', disabled: true, hidden: false });
       // 保存済みリストがあればそれを表示して終わり（📍は保存済み tsSec・字幕の取得は要らない）。
       if (await checkSaved(se, ep)) return;
       if (myReq !== reqId.current) return;
@@ -798,7 +795,7 @@ export default function VocabScreen() {
     (async () => {
       setPhase('loading');
       setStatusText('シーズン情報を取得中...');
-      setGenBtn({ text: '単語を学ぶ →', disabled: true, hidden: false });
+      setGenBtn({ text: '単語リストを作る', disabled: true, hidden: false });
       // ドラマ/映画の判定・シーズン構築が終わるまでエピソード選択枠ごと隠す。
       // 確定前に操作されると未確定のドラマ状態（englishTitle/type未設定）で
       // 字幕取得が走って壊れるため（既存 546da24 と同じ対策）。
@@ -896,7 +893,7 @@ export default function VocabScreen() {
     // 作品を特定できない（tmdbId 無し）作品は送らない（A12(4)）。サーバは tmdbId 必須。
     if (!drama.tmdbId) {
       fail('作品を特定できないため単語リストを作れません（作品を選び直してください）');
-      setGenBtn({ text: '単語を学ぶ →', disabled: true, hidden: true });
+      setGenBtn({ text: '単語リストを作る', disabled: true, hidden: true });
       return;
     }
     // 共有の単語リストに無い話＝今月の生成枠を使う → 先に確認を出す（ある話は確認なしでそのまま開く）
@@ -1009,7 +1006,7 @@ export default function VocabScreen() {
         setPrepFresh(false); // soon では下部3択を出さない
         setMessage('');
         setPhase('soon');
-        setGenBtn({ text: '単語を学ぶ →', disabled: true, hidden: true });
+        setGenBtn({ text: '単語リストを作る', disabled: true, hidden: true });
         // リクエスト状態（票数・対応予定・この端末の投票済み）を非同期で取得
         setCatReq({ votes: null, planned: false, requested: false, sending: false });
         try {
@@ -1169,8 +1166,8 @@ export default function VocabScreen() {
       //   カードは音を自動で鳴らさない（読み上げは押した時だけ）＝押した流れの外で始まっても音の決まりに触れない。
       setRevealReady(false);
       setPhase('vocab');
-      setView('cards');
-      setJustGenerated(true); // 新出語が揃った描画のあとにカードを開く（effect・startCards）
+      setView('list');
+      setJustGenerated(true); // 新出語が揃った描画のあとに単語リストを出す（effect）
 
       // 履歴に保存
       const id = saveHistoryEntry({
@@ -1198,101 +1195,44 @@ export default function VocabScreen() {
   }, [drama, season, episode, settings, loggedIn, openAuth, reloadSrs, loadExtWords]);
 
   // ── ハンドラ ──
-  // この話のカード（答える形・SRS に入る）。初めては5枚・2回目からは設定の語数・「続けて」は10枚（lib/cardDeck.js）。
-  // カードを始めた画面（'list'＝単語リスト／'cards'＝作品の画面）。✕・終わりの画面を閉じた時はここへ戻す（オーナー 2026-11-12）。
-  //   終わりの画面の「残りの単語も見る」で続けた時は、最初に始めた画面のまま。
-  const deckOriginRef = useRef('cards');
-  // 作品の画面（CardHome）に出す記録と次の語（2026-11-12 オーナー決定・見直しの見本）。端末の SRS と履歴だけから作る。
-  //   次に出てくる単語＝startCards と同じ並び（cardCandidates）の先頭3語・枚数＝startCards と同じ数え方（出せる語が少ない時はその数）。
-  //   今日の復習＝もう答えていて今日が期日の語（まだ答えていない語は数えない）・明日＝lib/tomorrowPreview.js と同じ数え方。
-  //   作品の画面を出す時だけ作る（履歴の読み込みを毎回の描画でしない）。
-  const cardHomeData = () => {
-    const today = todayStr();
-    const cands = cardCandidates(sortedVocab, srs, today);
-    let first = false;
-    try {
-      first = localStorage.getItem(CARDS_FIRST_DONE_KEY) !== '1';
-    } catch {
-      /* ignore */
-    }
-    const n = cardCount({ first, setting: settings?.prepCoreCount, rest: false });
-    const st = episodeStats(sortedVocab, srs);
-    let todayDue = 0;
-    sortedVocab.forEach((w) => {
-      const e = srs[String(w.word || '').toLowerCase()];
-      if (e && isDue(e)) todayDue++;
-    });
-    const h = historyId ? loadHistory().find((x) => x.id === historyId) : null;
-    // 次に出てくる単語は1行に収まる分だけ（最大3語・文字数の合計が26まで・SE で画面が下に伸びないように）
-    const peek = [];
-    let chars = 0;
-    for (const w of cands.slice(0, 3)) {
-      const len = String(w.word || '').length;
-      if (peek.length > 0 && chars + len > 26) break;
-      peek.push(w.word);
-      chars += len;
-    }
-    return {
-      seen: seenCount(sortedVocab, srs),
-      learned: st.learned,
-      mastered: st.mastered,
-      peek,
-      peekMore: cands.length > peek.length,
-      cardN: n == null ? cands.length : Math.min(n, cands.length),
-      first,
-      canStart: cands.length > 0,
-      todayDue,
-      tomorrow: todayDue > 0 ? 0 : countDueTomorrow(sortedVocab, srs),
-      quizPct: typeof h?.quizScore === 'number' ? h.quizScore : null,
-    };
-  };
-
-  const startCards = ({ rest = false, fromDone = false } = {}) => {
-    let first = false;
-    try {
-      first = localStorage.getItem(CARDS_FIRST_DONE_KEY) !== '1';
-    } catch {
-      /* ignore */
-    }
-    const n = cardCount({ first, setting: settings?.prepCoreCount, rest });
-    const deck = takeCards(cardCandidates(sortedVocab, loadSrs(), todayStr()), n).map((w) => ({
+  // この話のカード（答える形・SRS に入る）。動線の簡略化 案A（2026-12-12 オーナー決定）で1つにまとめた:
+  //   中身＝lib/cardDeck.js unifiedDeck（復習の期限が来た語→まだ答えていない語・追加した単語も入れる）。枚数の上限なし・10枚ごとに区切り。
+  //   all＝「もう一度ぜんぶ見る」（期日に関係なく、出さない語以外を全部）。
+  //   終わり（区切りの「ここまでにする」・✕・全部めくり終えた）は同じ終わりの画面（CardDone）。区切りの行は opts.go で行き先を受ける。
+  const startCards = ({ all = false } = {}) => {
+    const deck = unifiedDeck(reviewWords, loadSrs(), todayStr(), { all, dueFn: isDue }).map((w) => ({
       ...w,
       _src: { title: drama.title, season, episode, type: drama.type },
     }));
     if (!deck.length) return;
-    // 利用統計（2026-11-13 オーナー決定・固定の名前と回数だけ・語／作品／枚数は送らない）:
-    //   learn_start＝「単語を学ぶ」を始めた／learn_more＝終わりの画面の「残りの単語も見る」／learn_first＝その端末で初めての5枚
-    //   （初めてかどうかは端末の「済み」の印 cl_cards_first_done だけで決める・印そのものは送らない）
-    trackUsage(rest ? 'learn_more' : 'learn_start');
-    if (first && !rest) trackUsage('learn_first');
-    try {
-      localStorage.setItem(CARDS_FIRST_DONE_KEY, '1');
-    } catch {
-      /* ignore */
-    }
-    if (!fromDone) deckOriginRef.current = view === 'list' ? 'list' : 'cards';
+    // 利用統計（名前は今のまま・語／作品／枚数は送らない）: learn_start＝カードを始めた／learn_done＝全部めくった／learn_quit＝途中で終えた
+    trackUsage('learn_start');
     setCardDone(null);
     openCardDeck(deck, {
-      breaks: rest, // 「残りの単語も見る」は10語ごとの区切り（設定 reviewBreak に従う）
+      breaks: true, // 10枚ごとの区切り（設定 reviewBreak に従う）
       onFinish: (answered, opts = {}) => {
-        // 利用統計: その回のカードを全部答えた＝learn_done／途中で ✕・「ここまでにする」・「単語リスト」で抜けた＝learn_quit
         trackUsage((answered?.length || 0) >= deck.length ? 'learn_done' : 'learn_quit');
         reloadSrs();
-        // 区切りの画面の「ここまでにする」＝今日はここまで → 終わりの画面を挟まずホームへ（2026-11-13 オーナー指摘・2回押すことになっていた）
-        if (opts.stop) {
+        // 区切りの行「4択クイズで確かめる」「観に行く」
+        if (opts.go === 'quiz') {
           setCardDone(null);
-          setView(deckOriginRef.current);
-          goHome();
+          setView('list');
+          goToQuiz({ from: 'list', base: 'list' });
+          return;
+        }
+        if (opts.go === 'watch') {
+          setCardDone(null);
+          setView('list');
+          startPrepWatch();
           return;
         }
         if (answered && answered.length) {
-          // 答えた語があれば終わりの画面（明日の予告）を出す（作品の画面の場所に出す）
-          setCardDone({ answered });
+          setCardDone({ answered, counts: opts.counts || null, allDone: answered.length >= deck.length });
           setView('cards');
         } else {
-          // 1語も答えずに✕＝始めた画面のまま
+          // 1枚も答えずに✕＝単語リストのまま
           setCardDone(null);
-          setView(deckOriginRef.current);
+          setView('list');
         }
       },
       onList: () => {
@@ -1305,8 +1245,8 @@ export default function VocabScreen() {
   const revealList = () => {
     setRevealReady(false);
     setPhase('vocab');
-    setView('cards');
-    setJustGenerated(true); // 新出語の揃った瞬間にカードを開く（effect）
+    setView('list');
+    setJustGenerated(true); // 新出語の揃った瞬間に単語リストを出す（effect）
   };
   const handleSkip = (word, isSkip) => {
     isSkip ? unskipWord(word) : skipWord(word);
@@ -1646,7 +1586,7 @@ export default function VocabScreen() {
     setPhase('empty');
     setMessage('エピソードを選んでください');
     setStatusText('');
-    setGenBtn({ text: '単語を学ぶ →', disabled: false, hidden: false });
+    setGenBtn({ text: '単語リストを作る', disabled: false, hidden: false });
   };
   useEffect(() => {
     if (!bulkDel) return;
@@ -1656,7 +1596,6 @@ export default function VocabScreen() {
   }, [bulkDel]);
   const bulkListCount = Object.values(studiedByEp).reduce((n, set) => n + set.size, 0);
   useEffect(() => {
-    setBarHidden(false);
   }, [drama?.title, season, episode]);
   useEffect(() => {
     if (!epSheet) return;
@@ -1675,7 +1614,7 @@ export default function VocabScreen() {
     setPhase('empty');
     setMessage('エピソードを選んでください');
     setStatusText('');
-    setGenBtn({ text: '単語を学ぶ →', disabled: false, hidden: false });
+    setGenBtn({ text: '単語リストを作る', disabled: false, hidden: false });
   };
 
   // 話を選ぶ画面（EpisodeSelect）の間は1ページに収める（作品の画面・待ち画面と同じ・入り切らない時は中だけスクロール）。
@@ -1687,6 +1626,16 @@ export default function VocabScreen() {
       !mediaChoice &&
       !((phase === 'vocab' || phase === 'saved') && sortedVocab.length > 0)
   );
+
+  // 単語リストの間は下のタブを出さない（動線の簡略化 案A・帯を2本重ねない）。html に印を付けて CSS で隠す（復習の cl-review-lock と同じ考え）。
+  //   終わりの画面・話を選ぶ画面・待ち画面・ほかの画面へ移ると外れる。
+  const listBar = !!drama && (phase === 'vocab' || phase === 'saved') && sortedVocab.length > 0 && view === 'list';
+  useEffect(() => {
+    if (!listBar) return undefined;
+    const el = document.documentElement;
+    el.classList.add('cl-vocab-bar');
+    return () => el.classList.remove('cl-vocab-bar');
+  }, [listBar]);
 
   if (!drama) return null;
 
@@ -1702,6 +1651,14 @@ export default function VocabScreen() {
     ...extWords.filter((w) => w.word && !seenForReview.has(w.word.toLowerCase())),
   ];
   const stats = episodeStats(reviewWords, srs);
+  // 動線の簡略化 案A（2026-12-12）: 上の札と下の帯の数（カードの中身 unifiedDeck と同じ数え方）。
+  //   any＝「もう一度ぜんぶ見る」で出せる語がある（出さない語以外が1語でもある）。
+  const deckNum = {
+    ...deckCounts(reviewWords, srs, todayStr(), { dueFn: isDue }),
+    any: reviewWords.some((w) => !srs[String(w.word || '').toLowerCase()]?.skipped),
+  };
+  const firstTime = seenCount(reviewWords, srs) === 0;
+  const quizOk = canQuiz({ words: sortedVocab }, srs);
   // 追加した単語の並べ方（設定・既定=混ぜる／2026-08-07 オーナー要望）。
   //   混ぜる  : 本編の語と一本のリストにして📍時刻順（時刻なしは末尾）。どれが追加語かは
   //             行の「追加」チップで分かるので、セクションで隔てる必要はない。
@@ -1754,12 +1711,6 @@ export default function VocabScreen() {
   const doneToday = historyId ? todaySessionCount(historyId) : 0;
   const testTiers = settings.testTiers || ['core', 'advanced'];
   const showVocab = phase === 'vocab' || phase === 'saved';
-  // この話を予習済みか（完了で永続化・「✓予習済み」表示用）。prepWalk の開閉で再レンダーされ再評価される。
-  const prepped = getPrepped(episodeId(drama, season, episode, isMovie));
-  // まだ予習していない（生成直後／予習せず閉じた保存リスト）＝操作バーの右端を「予習する」にする。
-  const prepNeeded = prepFresh && !prepped;
-  // 帯の「📖 予習する」を主ボタンにするか（入口を隠している間は復習／クイズが主・2026-11-12）。
-  const walkPrimary = PREP_WALK_ON && prepNeeded;
   // 単語リストが画面に出ている（学習状況カード＋語の一覧）。この時は上部のエピソード選択枠を隠し、
   // エピソード変更・削除はカードのバッジ→シートに逃がす（2026-10-18 オーナー案1）。
   const hasList = showVocab && sortedVocab.length > 0;
@@ -1834,7 +1785,6 @@ export default function VocabScreen() {
   const pct = stats.total === 0 ? 0 : Math.round((stats.learned / stats.total) * 100);
   // テンションの上がるゲージ：グレーは使わない。鮮やかなエメラルド。
   //   100% も緑のまま（2026-11-13 オーナー決定・旧＝100% で緑→金のグラデーションと橙の文字・2026-06-21 e83edca から）。
-  const pctColor = pct >= 60 ? '#13967f' : '#16a06a';
   const barFill = 'linear-gradient(90deg, #16a06a, #3ccb8d)';
   // 達成の1行（2026-11-13: 絵文字をやめ線の絵＝マスターは星・覚えたはチェック）
   const completeMsg =
@@ -2035,11 +1985,11 @@ export default function VocabScreen() {
       <div className="soon-emoji" aria-hidden="true">
         <IconClapper />
       </div>
-      <div className="soon-title">この作品はログインすると単語を学べます</div>
+      <div className="soon-title">この作品はログインすると単語リストを作れます</div>
       <div className="soon-sub">ログインなしで使えるのは対応作品のみです。ログインすれば、どの作品でも1日30話まで単語リストを作れます</div>
       {/* カタログゲートは未ログインだけに掛かる（2026-09-21 オーナー判断）。ログインが最短の解決なので最上段に置く */}
       <button type="button" className="soon-request-btn" onClick={loginThenGenerate}>
-        ログインしてこの作品の単語を学ぶ
+        ログインしてこの作品の単語リストを作る
       </button>
       <div className="soon-sub" style={{ marginTop: 14 }}>ログインしない場合は、リクエストの多い作品から毎週カタログに追加しています</div>
       {catReq.planned && (
@@ -2247,67 +2197,42 @@ export default function VocabScreen() {
               episode={episode}
               ready={revealReady}
               onReveal={revealList}
-              revealLabel="単語を学ぶ →"
+              revealLabel="単語リストを見る →"
             />
-          ) : showVocab && sortedVocab.length && view === 'cards' ? (
-            cardDone ? (
-              <CardDone
-                count={cardDone.answered.length}
-                tomorrow={countDueTomorrow(cardDone.answered, srs)}
-                tomorrowWord={pickDueTomorrowWord(cardDone.answered, srs)}
-                canMore={cardCandidates(sortedVocab, srs, todayStr()).length > 0}
-                onMore={() => startCards({ rest: true, fromDone: true })}
-                onWatch={startPrepWatch}
-                onList={() => {
-                  setCardDone(null);
-                  setView('list');
-                }}
-                onClose={() => {
-                  setCardDone(null);
-                  setView(deckOriginRef.current); // ✕＝始めた画面へ（単語リストから始めたら単語リスト）
-                }}
-                onDoneToday={() => {
-                  // 「今日はここまで」＝ホームへ（2026-11-13 オーナー指摘・どの入口から開いても同じ）
-                  setCardDone(null);
-                  setView(deckOriginRef.current);
-                  goHome();
-                }}
-              />
-            ) : (
-              <CardHome
-                drama={drama}
-                season={season}
-                episode={episode}
-                isMovie={isMovie}
-                total={sortedVocab.length}
-                {...cardHomeData()}
-                onStart={() => startCards()}
-                onList={() => setView('list')}
-                onQuiz={canQuiz({ words: sortedVocab }, srs) ? () => goToQuiz({ from: 'cards' }) : null}
-              />
-            )
+          ) : showVocab && sortedVocab.length && view === 'cards' && cardDone ? (
+            <CardDone
+              count={cardDone.answered.length}
+              counts={cardDone.counts}
+              allDone={cardDone.allDone}
+              tomorrow={countDueTomorrow(cardDone.answered, srs)}
+              tomorrowWord={pickDueTomorrowWord(cardDone.answered, srs)}
+              onList={() => {
+                setCardDone(null);
+                setView('list');
+              }}
+              onQuiz={
+                canQuiz({ words: sortedVocab }, srs)
+                  ? () => {
+                      setCardDone(null);
+                      setView('list');
+                      goToQuiz({ from: 'list', base: 'list' });
+                    }
+                  : null
+              }
+              onWatch={startPrepWatch}
+              onHome={() => {
+                setCardDone(null);
+                setView('list');
+                goHome();
+              }}
+            />
           ) : showVocab && sortedVocab.length ? (
             <>
-              {/* 単語リスト（本人が開いた時だけ・2026-11-12 カード中心）: 上に戻る行と「単語を学ぶ」 */}
-              <div className="ch-list-top">
-                {/* 単語リストから始めた時（コレクション・復習タブの「リスト」）は「戻る」を出さない（戻り先がカードの画面ではないため） */}
-                {startViewRef.current !== 'list' ? (
-                  <button type="button" className="ch-back" onClick={() => setView('cards')}>
-                    ← 戻る
-                  </button>
-                ) : (
-                  <span />
-                )}
-                {cardCandidates(sortedVocab, srs, todayStr()).length > 0 && (
-                  <button type="button" className="ch-btn1 ch-btn1-sm" onClick={() => startCards()}>
-                    単語を学ぶ
-                  </button>
-                )}
-              </div>
-              {/* 進捗バー */}
-              <div className="srs-progress-wrap">
+              {/* 上の札（動線の簡略化 案A・2026-12-12 オーナー決定）: 作品名と話。
+                  はじめて（この話でまだ1語も答えていない）＝「この話の単語 N語ができました」。
+                  2回目から＝「N語・覚えた N・マスター N」と線・その下に「復習できる語 N・まだの語 N」（どちらも0なら出さない）。 */}
+              <div className="srs-progress-wrap vs-top">
                 <div className="srs-progress-header">
-                  {/* 作品名を見出しに（セリフ体・大きめ）。その下にエピソードバッジ＋「単語リスト」＋予習済み */}
                   <div className="srs-heading">
                     <WorkTitle className="srs-work-title" title={drama.title} />
                     <div className="srs-heading-sub">
@@ -2327,30 +2252,21 @@ export default function VocabScreen() {
                           <span className="ep-inline-badge-chev" aria-hidden="true">▾</span>
                         </button>
                       )}
-                      <span className="srs-ep-title">単語リスト</span>
-                      {PREP_WALK_ON && prepped && <span className="prepped-chip">✓ 予習済み</span>}
-                      {/* 「n% 覚えた」は見出し行ではなく、この段の右端（オーナー 2026-10-18） */}
-                      <span className="srs-pct" style={{ color: pctColor }}>
-                        {pct}% 覚えた
-                      </span>
                     </div>
                   </div>
                 </div>
-                <div className="srs-bar">
-                  <div className="srs-bar-fill" style={{ width: `${pct}%`, background: barFill }} />
-                </div>
-                <div className="srs-counts">
-                  <span className="srs-count-learned">
-                    <IconCheck /> 覚えた: <b>{stats.learned}</b>/{stats.total}
-                  </span>
-                  <span className="srs-count-mastered">
-                    <IconStar /> マスター: <b>{stats.mastered}</b>/{stats.total}
-                  </span>
-                </div>
-                <div className="srs-stats">
-                  復習対象：{stats.due}単語 / 出さない語：{stats.skipped}単語
-                  {stats.reviewedToday > 0 ? ` / 今日復習済み：${stats.reviewedToday}単語` : ''}
-                </div>
+                {firstTime ? (
+                  <p className="vs-top-line">この話の単語 {stats.total}語ができました</p>
+                ) : (
+                  <>
+                    <p className="vs-top-line">
+                      {stats.total}語・覚えた {stats.learned}・マスター {stats.mastered}
+                    </p>
+                    <div className="srs-bar">
+                      <div className="srs-bar-fill" style={{ width: `${pct}%`, background: barFill }} />
+                    </div>
+                  </>
+                )}
                 {/* 達成の1行: 全部「覚えた」＝緑（線と同じ）・全部マスター＝マスターの金（2026-11-13） */}
                 {completeMsg && (
                   <div className={'srs-complete' + (stats.mastered === stats.total ? ' is-mastered' : '')}>
@@ -2363,6 +2279,11 @@ export default function VocabScreen() {
                   </div>
                 )}
               </div>
+              {!firstTime && (deckNum.due > 0 || deckNum.fresh > 0) && (
+                <p className="vs-due-line">
+                  復習できる語 {deckNum.due}・まだの語 {deckNum.fresh}
+                </p>
+              )}
 
               {availBlock}
 
@@ -2512,7 +2433,7 @@ export default function VocabScreen() {
               {/* 「今日の復習」の起動は下部固定の操作バー（vocab-action-bar）へ移動（2026-10-18）。ここは完了の印だけ。 */}
               {stats.due === 0 && doneToday > 0 && (
                 <div className="review-completed-today">
-                  <IconCheck /> 今日の復習完了（{doneToday}回）
+                  <IconCheck /> 今日のカードは完了（{doneToday}回）
                 </div>
               )}
 
@@ -2608,85 +2529,45 @@ export default function VocabScreen() {
           </button>
         )}
 
-        {/* 下部固定の操作バー（オーナー 2026-10-18・案2を試行）：単語リストを開いた瞬間から
-            復習／クイズ／カードの3つが親指の届く位置に並ぶ（ボトムナビの上に sticky）。
-            下まで読み切る前でも押せる＝「下までスクロールしないと出てこない」の解消。
-            - 復習: 今日の復習（期日の語だけ・#7b）。0語なら無効表示
-            - クイズ: 「テスト」の語感は避ける（視聴前のテスト予告は偶発学習を阻害しがち＝Montero Perez 2022系）
-            - カード: 予習前は「予習する」（設定の語数で重要語から）／予習後・再表示は「カード」（全語） */}
-        {showVocab && sortedVocab.length > 0 && view === 'list' && !barHidden && (
-          <>
-            <div className="vocab-action-bar" role="toolbar" aria-label="学習のアクション">
-              <button
-                type="button"
-                className="vab-close"
-                onClick={() => setBarHidden(true)}
-                aria-label="操作バーを閉じる（このリストを開いている間だけ）"
-                title="閉じる"
-              >
-                <IconClose />
-              </button>
-              <button
-                type="button"
-                className={'vab-btn' + (!walkPrimary && stats.due > 0 ? ' is-primary' : '')}
-                disabled={stats.due === 0}
-                onClick={() =>
-                  // 復習カードの出所明示用に、各語へ作品/話メタ（_src）を付帯（Dashboard経路と同形）。
-                  // sortedVocab＋追加した単語(reviewWords)を渡す＝追加語も今日の復習に含める。
-                  // isDue で絞る＝「{stats.due}語」表示と中身を一致させ、マスター済み
-                  // （他作品で習得済み含む）や今日復習済みを出さない（#7b）。
-                  openReview(
-                    reviewWords
-                      .filter((w) => {
-                        const e = srs[w.word.toLowerCase()];
-                        return !e || isDue(e);
-                      })
-                      .map((w) => ({
-                        ...w,
-                        _src: { title: drama.title, season, episode, type: drama.type },
-                      }))
-                  )
-                }
-              >
-                <span className="vab-main">
-                  <IconRepeat /> 復習
-                </span>
-                <span className="vab-sub">{stats.due > 0 ? `${stats.due}語` : doneToday > 0 ? `今日${doneToday}回済み` : '0語'}</span>
-              </button>
-              <button
-                type="button"
-                className={'vab-btn' + (!walkPrimary && stats.due === 0 ? ' is-primary' : '')}
-                onClick={() => goToQuiz({ from: 'list', base: startViewRef.current })}
-              >
-                <span className="vab-main">
-                  <IconTarget /> クイズ
-                </span>
-                <span className="vab-sub">腕試し</span>
-              </button>
-              {/* 見るだけのカードの入口（既定は隠す・NEXT_PUBLIC_PREP_WALK=on で戻る・2026-11-12） */}
-              {!PREP_WALK_ON ? null : prepNeeded ? (
-                <button type="button" className="vab-btn is-primary" onClick={openWalkthrough}>
-                  <span className="vab-main">
-                    <IconOpenBook /> 予習する
-                  </span>
-                  <span className="vab-sub">重要語から</span>
-                </button>
-              ) : (
-                <button type="button" className="vab-btn" onClick={openStudyAll}>
-                  <span className="vab-main">
-                    <IconOpenBook /> カード
-                  </span>
-                  <span className="vab-sub">全{sortedVocab.length}語</span>
-                </button>
-              )}
-            </div>
-            {prepNeeded && (
-              /* 副動線：クイズ／じっくり等の予習エンジン（控えめに温存）。 */
-              <button type="button" className="vocab-cta-alt" onClick={() => setPrepModes(true)}>
-                {PREP_WALK_ON ? 'クイズ・カードで予習する' : 'クイズで予習する'}
-              </button>
+        {/* 下の帯（動線の簡略化 案A・2026-12-12 オーナー決定）: 同じ大きさのボタン2つ（左＝カード・濃い色／右＝クイズ・枠だけ）。
+            この画面では下のタブを出さない（帯を2本重ねない・html.cl-vocab-bar）。✕ は無い。
+            出せるカードが無い時はボタンを押せない見た目にして、帯の上に「もう一度ぜんぶ見る」の小さな入口。
+            クイズは問題が作れない時（canQuiz）は押せない見た目にして理由を一言。 */}
+        {showVocab && sortedVocab.length > 0 && view === 'list' && (
+          <div className="vs-bar-wrap">
+            {deckNum.due + deckNum.fresh === 0 && (
+              <div className="vs-bar-note">
+                <span>この話のカードは、今日はここまでです</span>
+                {deckNum.any && (
+                  <button type="button" className="vs-bar-again" onClick={() => startCards({ all: true })}>
+                    もう一度ぜんぶ見る
+                  </button>
+                )}
+              </div>
             )}
-          </>
+            <div className="vs-bar" role="toolbar" aria-label="カードとクイズ">
+              <button
+                type="button"
+                className="vs-bar-btn is-main"
+                disabled={deckNum.due + deckNum.fresh === 0}
+                onClick={() => startCards()}
+              >
+                <span className="vs-bar-main">カードでめくる</span>
+                <span className="vs-bar-sub">
+                  {deckNum.due + deckNum.fresh === 0 ? '今日はここまで' : 'いつでもやめられる'}
+                </span>
+              </button>
+              <button
+                type="button"
+                className="vs-bar-btn"
+                disabled={!quizOk}
+                onClick={() => goToQuiz({ from: 'list', base: 'list' })}
+              >
+                <span className="vs-bar-main">4択クイズ</span>
+                <span className="vs-bar-sub">{quizOk ? '5問で確かめる' : '例文が足りません'}</span>
+              </button>
+            </div>
+          </div>
         )}
       </div>
 

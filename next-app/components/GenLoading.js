@@ -184,7 +184,7 @@ export default function GenLoading({ status, drama, season, episode, ready = fal
           </li>
           <li className={ready ? 'is-on' : ''}>
             <span className="gen-flow-n">2</span>
-            <span className="gen-flow-l">単語を学ぶ</span>
+            <span className="gen-flow-l">カードやクイズで学ぶ</span>
             {flowCards && <small className="gen-flow-s">{flowCards}</small>}
           </li>
           <li>

@@ -48,3 +48,55 @@ export function seenCount(words, srs = {}) {
     return !!e && !e.skipped;
   }).length;
 }
+
+// 動線の簡略化 案A（2026-12-12 オーナー決定）: 「カードでめくる」の1つにまとめた中身。
+//   並び: 復習の期限が来た語（もう答えた語・期日の古い順）→ まだ答えていない語（新しい語が先・レベルの高い順＝orderWordsForPrep）。
+//   出さない: 「出さない」（skipped）の語・答えてまだ期日でない語。枚数の上限なし（区切りは10枚ごと・ReviewModal）。
+//   all＝「もう一度ぜんぶ見る」: 期日に関係なく、外していない語を全部（期日の来た語→まだの語→期日前の語）。
+//   dueFn: 期日の判定（アプリでは lib/storage.js の isDue＝マスター済みは期日にしない）。既定は dueDate だけで見る。
+export function unifiedDeck(words, srs = {}, today = '', { all = false, dueFn = null } = {}) {
+  const s = srs || {};
+  const dueOf = dueFn || ((e) => isDueEntry(e, today));
+  const seen = new Set();
+  const due = [];
+  const fresh = [];
+  const later = [];
+  (Array.isArray(words) ? words : []).forEach((w) => {
+    const k = String(w?.word || '').toLowerCase();
+    if (!k || seen.has(k)) return;
+    seen.add(k);
+    const e = s[k];
+    if (e?.skipped) return;
+    if (!e) fresh.push(w);
+    else if (dueOf(e)) due.push(w);
+    else later.push(w);
+  });
+  const byDue = (a, b) => {
+    const da = s[String(a.word).toLowerCase()]?.dueDate || '';
+    const db = s[String(b.word).toLowerCase()]?.dueDate || '';
+    return da < db ? -1 : da > db ? 1 : 0;
+  };
+  due.sort(byDue);
+  const out = [...due, ...orderWordsForPrep(fresh, s)];
+  if (all) out.push(...later.sort(byDue));
+  return out;
+}
+
+// 単語リストの上の数（2026-12-12）: 復習できる語＝答えて期日の来た語・まだの語＝まだ答えていない語（どちらも「出さない」は除く）。
+export function deckCounts(words, srs = {}, today = '', { dueFn = null } = {}) {
+  const s = srs || {};
+  const dueOf = dueFn || ((e) => isDueEntry(e, today));
+  let due = 0;
+  let fresh = 0;
+  const seen = new Set();
+  (Array.isArray(words) ? words : []).forEach((w) => {
+    const k = String(w?.word || '').toLowerCase();
+    if (!k || seen.has(k)) return;
+    seen.add(k);
+    const e = s[k];
+    if (e?.skipped) return;
+    if (!e) fresh++;
+    else if (dueOf(e)) due++;
+  });
+  return { due, fresh };
+}

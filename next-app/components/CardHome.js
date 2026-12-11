@@ -160,11 +160,15 @@ export function CardHome({
   );
 }
 
-export function CardDone({ count, tomorrow, tomorrowWord = null, canMore, onMore, onWatch, onList, onClose, onDoneToday }) {
+// 終わりの画面（動線の簡略化 案A・2026-12-12 オーナー決定）: 区切りの「ここまでにする」・✕・全部めくり終えた時は同じ画面。
+//   「N枚 めくりました」＋ 知らなかった／うろ覚え／知ってた の数（その回の始めからの累計・counts が無い時は出さない）＋ 明日の数（0は出さない）。
+//   ボタン「単語リストにもどる」（濃い色）・行「4択クイズで確かめる」「観に行く」「ホームへ」。全部めくり終えた時だけ題を「この話のカードは、今日はここまでです」に。
+//   罪悪感UI禁止: 「知らなかった」を赤で強調しない（3つとも同じ淡い札）。残りの数は出さない。
+export function CardDone({ count, counts = null, allDone = false, tomorrow, tomorrowWord = null, onList, onQuiz, onWatch, onHome }) {
   return (
     <div className="ch-wrap ch-done">
       <div className="ch-done-head">
-        <button type="button" className="ch-close" onClick={onClose} aria-label="閉じる">
+        <button type="button" className="ch-close" onClick={onList} aria-label="単語リストにもどる">
           <IconClose />
         </button>
       </div>
@@ -174,7 +178,15 @@ export function CardDone({ count, tomorrow, tomorrowWord = null, canMore, onMore
           <IconSparkle />
           <IconSparkle />
         </div>
-        <h2 className="ch-done-title">{count}語 見ておきました</h2>
+        {allDone ? (
+          <>
+            <h2 className="ch-done-title ch-done-title-all">この話のカードは、今日はここまでです</h2>
+            <p className="ch-done-n">{count}枚 めくりました</p>
+          </>
+        ) : (
+          <h2 className="ch-done-title">{count}枚 めくりました</h2>
+        )}
+        {counts && <DoneCounts counts={counts} />}
         {tomorrow > 0 && (
           <div className="ch-tom">
             <b>明日 復習できる単語 {tomorrow}個</b>
@@ -182,23 +194,34 @@ export function CardDone({ count, tomorrow, tomorrowWord = null, canMore, onMore
           </div>
         )}
       </div>
-      {canMore && (
-        <button type="button" className="ch-btn1" onClick={onMore}>
-          残りの単語も見る
+      <button type="button" className="ch-btn1" onClick={onList}>
+        単語リストにもどる
+      </button>
+      <div className="ch-done-rows">
+        {onQuiz && (
+          <button type="button" className="ch-row" onClick={onQuiz}>
+            4択クイズで確かめる<span>›</span>
+          </button>
+        )}
+        <button type="button" className="ch-row" onClick={onWatch}>
+          観に行く<span>›</span>
         </button>
-      )}
-      {/* 終わるためのボタン（2026-11-12 オーナー決定・✕は中断に見えるため）。動きは ✕ と同じ＝始めた画面へ戻る。 */}
-      <div className="ch-done-pair">
-        <button type="button" className="ch-btn2" onClick={onWatch}>
-          観に行く
-        </button>
-        <button type="button" className="ch-btn2" onClick={onDoneToday || onClose}>
-          今日はここまで
+        <button type="button" className="ch-row" onClick={onHome}>
+          ホームへ<span>›</span>
         </button>
       </div>
-      <button type="button" className="ch-row" onClick={onList}>
-        単語リストを見る<span>›</span>
-      </button>
+    </div>
+  );
+}
+
+// 知らなかった／うろ覚え／知ってた の数（同じ形の淡い札・0 の札も出す＝3つの並びを崩さない）
+export function DoneCounts({ counts }) {
+  const c = counts || {};
+  return (
+    <div className="ch-counts">
+      <span className="ch-count">知らなかった {c.unknown || 0}</span>
+      <span className="ch-count">うろ覚え {c.shaky || 0}</span>
+      <span className="ch-count">知ってた {c.known || 0}</span>
     </div>
   );
 }

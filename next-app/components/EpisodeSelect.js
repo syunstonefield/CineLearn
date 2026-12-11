@@ -66,6 +66,8 @@ export function EpisodeSelect({
         {showGo && (
           <button type="button" className="ch-btn1 es-go" disabled={genBtn.disabled} onClick={onGenerate}>
             {goText}
+            {/* 押した先（カードとクイズ）を小さく添える（動線の簡略化 案A・2026-12-12）。作成中などの途中の文字の時は出さない */}
+            {goText === '単語リストを作る' && <span className="es-go-sub">できたら、カードとクイズで学べます</span>}
           </button>
         )}
         {showGo && <p className="ch-small">学ばなくても、いつでも観られます</p>}
