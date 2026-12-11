@@ -8218,6 +8218,12 @@ html[data-theme="dark"] .hm-row-pb { background: rgba(255,255,255,.08); }
 .hm-row-acts { flex: none; align-self: stretch; display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 6px; }
 .hm-row-act { min-height: 30px; padding: 0 12px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border)); border-radius: 999px; background: color-mix(in srgb, var(--accent) 8%, var(--surface)); color: var(--accent); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .hm-row-act:hover { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
+/* 押せる範囲を 44px 以上に（見た目の札は 30px のまま・2026-12-12 動線の簡略化 案A の決まり 5）。
+   札の間は 6px＝上の札は上へ 11px・下へ 3px、下の札は上へ 3px・下へ 11px 広げる（2つの範囲は重ならない）。札が1つの時は上下 7px ずつ。 */
+.hm-row-act { position: relative; }
+.hm-row-act::before { content: ''; position: absolute; left: -4px; right: -4px; top: -11px; bottom: -3px; }
+.hm-row-act:last-child::before { top: -3px; bottom: -11px; }
+.hm-row-act:only-child::before { top: -7px; bottom: -7px; }
 .hm-row-act:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* 単語リストのいちばん下「ホームの続きから外す」（消すのではない＝赤くしない） */
 .vs-unshelf-link:hover { color: var(--text); }
