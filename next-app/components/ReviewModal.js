@@ -519,11 +519,16 @@ export default function ReviewModal({ asPage = false }) {
   // カード（cardDeck）: 最後の1枚に答えたら、単語リストの画面の終わりの画面へ渡して閉じる。
   const deckDone = !!cardDeck && !!reviewWords && builtKey === initKey && queue.length > 0 && idx >= queue.length;
   //   opts.stop＝区切りの画面の「ここまでにする」で終えた（2026-11-13 オーナー指摘: 終わりの画面を挟まずホームへ＝呼ぶ側が決める）
+  //   2026-12-12 案A（作品・予習と決めた受け渡し）: opts に counts＝{ unknown, shaky, known }（この回の始めからの累計）と
+  //   reason（'done'＝全部めくった／'stop'＝ここまでにする／'x'＝✕／'list'＝単語リスト）を足す。
+  //   区切りの下の行は go: 'quiz'（4択クイズで確かめる）／'watch'（観に行く）＝②の onFinish が行き先を決める。
   const finishDeck = (opts) => {
     const answered = queue.filter((w) => ratings[w.word] != null);
+    const cnt = (q) => answered.filter((w) => ratings[w.word] === q).length;
+    const counts = { unknown: cnt(0), shaky: cnt(3), known: cnt(5) };
     const cb = cardDeck?.onFinish;
     closeReview();
-    cb?.(answered, opts || {});
+    cb?.(answered, { reason: 'done', ...(opts || {}), counts });
   };
   useEffect(() => {
     if (deckDone) finishDeck();
@@ -547,7 +552,7 @@ export default function ReviewModal({ asPage = false }) {
   const ratedCount = retryMode ? 0 : Object.keys(ratings).length;
   // ✕／オーバーレイ：途中で採点済みの語があれば成果画面へ。0語・完了後・再挑戦パスはそのまま閉じる。
   const requestClose = () => {
-    if (cardDeck) return finishDeck(); // カードはいつでも✕で抜けられる（答えた分は記録済み）
+    if (cardDeck) return finishDeck({ reason: 'x' }); // カードはいつでも✕で抜けられる（答えた分は記録済み）
     if (!done) recordReviewExit('x');
     if (!done && !partial && ratedCount > 0) setPartial(true);
     else closeReview();
@@ -613,7 +618,7 @@ export default function ReviewModal({ asPage = false }) {
   // 区切りの画面: 続ける／ここまでにする（✕ と同じ＝答えた分は記録して「ここまで復習しました」）／今後は表示しない（設定を切って続ける）
   const continueAfterBreak = () => setBreakAt(null);
   const stopAtBreak = () => {
-    if (cardDeck) return finishDeck({ stop: true }); // カードの「ここまでにする」＝ホームへ（作品・予習の onFinish・答えた分は記録済み・2026-11-13）
+    if (cardDeck) return finishDeck({ stop: true, reason: 'stop' }); // カードの「ここまでにする」＝ホームへ（作品・予習の onFinish・答えた分は記録済み・2026-11-13）
     recordReviewExit('x');
     setBreakAt(null);
     setPartial(true);
@@ -708,7 +713,7 @@ export default function ReviewModal({ asPage = false }) {
     >
       <div className={look ? 'review-panel' : 'modal-panel review-modal-panel'}>
         <div className="modal-header">
-          <span className="modal-title">{cardDeck ? '🃏 単語を学ぶ' : '🃏 復習'}</span>
+          <span className="modal-title">{'🃏 カード' /* 2026-12-12 案A: 題は「カード」に一本化（単語を学ぶ／復習 とも） */}</span>
           <span className="review-head-btns">
             {cardDeck?.onList && (
               <button
@@ -716,7 +721,7 @@ export default function ReviewModal({ asPage = false }) {
                 className="review-list-link"
                 onClick={() => {
                   const cb = cardDeck.onList;
-                  finishDeck();
+                  finishDeck({ reason: 'list' });
                   cb();
                 }}
               >
@@ -778,7 +783,18 @@ export default function ReviewModal({ asPage = false }) {
         )}
         <div className={'review-content' + (showDone || showBreak ? ' is-done' : '')}>
           {showBreak ? (
-            <ReviewBreak count={breakAt} left={cardDeck ? queue.length - breakAt : 0} prep={!!cardDeck} onContinue={continueAfterBreak} onStop={stopAtBreak} onHide={hideBreaks} />
+            <ReviewBreak
+              key={breakAt}
+              count={breakAt}
+              sub={cardDeck?.subtitle}
+              answered={queue.slice(0, breakAt).filter((w) => ratings[w.word] != null)}
+              ratings={ratings}
+              onContinue={continueAfterBreak}
+              onStop={stopAtBreak}
+              onHide={hideBreaks}
+              onQuiz={cardDeck ? () => finishDeck({ go: 'quiz', reason: 'go' }) : undefined}
+              onWatch={cardDeck ? () => finishDeck({ go: 'watch', reason: 'go' }) : undefined}
+            />
           ) : showDone ? (
             <ReviewDone
               showTomorrow={cinema}
@@ -1035,13 +1051,34 @@ function ReviewCard({ word: w, marks, idx, total, flipped, retryMode, onFlip, on
 }
 
 // 10枚でひと区切りの画面（オーナー決定 2026-11-12・見本 reports/review-card-ui-2026-11-12/mock.html）。
-//   残りの数・「あと○語」は出さない（罪悪感UI禁止）。答えた分は reviewWord で記録済み＝「記録されています」は事実。
-// left＝このあとに残っている語の数（「単語を学ぶ」のカードだけ・2026-11-14 オーナー）。事実の数だけ（「あと○語も」のような急がせる言い方はしない）・0 は出さない。
-function ReviewBreak({ count, left = 0, prep = false, onContinue, onStop, onHide }) {
+//   2026-12-12 動線の簡略化 案A（見本 reports/flow-simplify-2026-12-12/ の A-4）: 題は「N枚 めくりました」・ここまでに答えた語の
+//   知らなかった／うろ覚え／知ってた の数・明日の数（0 は出さない）・同じ大きさの「つづける」「ここまでにする」・
+//   下の行「4択クイズで確かめる」「観に行く」（カード＝cardDeck の時だけ・行き先は②の onFinish の go）。
+//   残りの数・「あと○語」は出さない（罪悪感UI禁止）。答えた分は reviewWord で記録済み。
+function ReviewBreak({ count, sub, answered = [], ratings = {}, onContinue, onStop, onHide, onQuiz, onWatch }) {
+  const [tomorrow] = useState(() => countDueTomorrow(answered, loadSrs()));
+  const n = (q) => answered.filter((w) => ratings[w.word] === q).length;
+  const counts = [
+    ['t-fail', '知らなかった', n(0)],
+    ['t-hard', 'うろ覚え', n(3)],
+    ['t-easy', '知ってた', n(5)],
+  ];
   return (
     <div className="rd rd-break">
       <div className="rd-body">
-        <DoneHero title={prep ? `${count}語 見ておきました` : `${count}語 復習しました`} sub="ひと区切りです。ここまでの分は記録されています。" />
+        <DoneHero title={`${count}枚 めくりました`} sub={sub || undefined} />
+        <div className="rd-break-counts">
+          {counts.map(([cls, label, v]) => (
+            <span key={cls} className={'rd-break-count ' + cls}>
+              {label} <b>{v}</b>
+            </span>
+          ))}
+        </div>
+        {tomorrow > 0 && (
+          <p className="rd-break-tomorrow">
+            明日 復習できる単語 <b>{tomorrow}</b>個
+          </p>
+        )}
         <button type="button" className="rd-break-hide" onClick={onHide}>
           今後は表示しない
         </button>
@@ -1049,13 +1086,26 @@ function ReviewBreak({ count, left = 0, prep = false, onContinue, onStop, onHide
         <p className="rd-break-note">設定の『{LEARN_SETTINGS_GROUP}』から戻せます</p>
       </div>
       <div className="rd-actions">
-        {left > 0 && <p className="rd-break-left">残り {left}語</p>}
         <button type="button" className="rd-btn1" onClick={onContinue}>
-          続ける
+          つづける
         </button>
-        <button type="button" className="rd-btn2" onClick={onStop}>
+        <button type="button" className="rd-btn2 rd-btn-same" onClick={onStop}>
           ここまでにする
         </button>
+        {(onQuiz || onWatch) && (
+          <div className="rd-break-links">
+            {onQuiz && (
+              <button type="button" className="rd-break-link" onClick={onQuiz}>
+                4択クイズで確かめる<span aria-hidden="true">›</span>
+              </button>
+            )}
+            {onWatch && (
+              <button type="button" className="rd-break-link" onClick={onWatch}>
+                観に行く<span aria-hidden="true">›</span>
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
