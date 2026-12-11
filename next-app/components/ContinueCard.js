@@ -5,9 +5,9 @@ import { platformColor } from '@/lib/storage';
 import { trackUsage } from '@/lib/usage';
 
 // 「続きから学習」の行（ポスター左＋本文右・2026-11-12 見直しで小さな行に）。
-//   中：作品名・現在地(S/E)・覚えた率・進みの線。右：小さな札2つ（上「学ぶ」・下「クイズ」・オーナー決定 2026-11-12）。
+//   中：作品名・現在地(S/E)・覚えた率・進みの線。右：小さな札2つ（上「カード」・下「クイズ」・オーナー決定 2026-11-12・「学ぶ」→「カード」は 2026-12-12 動線の簡略化 案A）。
 //   行そのもの＝その作品の単語リスト（作品の画面をはさまない・戻るは「← ホーム」）。
-//   学ぶ＝行に出ている話の単語のカードを直接／クイズ＝その話のクイズ。出す条件は Dashboard（lib/continueRow.js）が決め、
+//   カード＝行に出ている話の単語のカードを直接／クイズ＝その話のクイズ。出す条件は Dashboard（lib/continueRow.js）が決め、
 //   出さない札は onLearn / onQuiz を渡さない。✕（棚から外す）はやめ、単語リストのいちばん下の「ホームの続きから外す」へ移した。
 //   進捗％＝覚えた率（覚えた語 / 全保存語）。視聴は検知できないので“学習の進み”で正直に示す。
 export default function ContinueCard({ entry, current = null, stats, onSelect, onLearn, onQuiz }) {
@@ -90,14 +90,14 @@ export default function ContinueCard({ entry, current = null, stats, onSelect, o
             <button
               type="button"
               className="hm-row-act"
-              aria-label={`${drama.title} ${seLabel} の単語を学ぶ`}
+              aria-label={`${drama.title} ${seLabel} のカード`}
               onClick={(e) => {
                 e.stopPropagation();
                 trackUsage('home_learn'); // 利用統計（2026-11-13・名前と回数だけ）
                 onLearn();
               }}
             >
-              学ぶ
+              カード
             </button>
           )}
           {onQuiz && (
