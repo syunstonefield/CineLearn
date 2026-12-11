@@ -281,8 +281,8 @@ function QuizHeader({ onBack, label }) {
         {label || '← 単語リストに戻る'}
       </button>
       <div>
-        <div className="screen-title">視聴後クイズ</div>
-        <div className="screen-desc">理解度と語彙を確認するクイズ</div>
+        <div className="screen-title">4択クイズ</div>
+        <div className="screen-desc">この話の単語を4択で確かめます</div>
       </div>
     </div>
   );

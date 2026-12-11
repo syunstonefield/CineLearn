@@ -8247,6 +8247,19 @@ html[data-theme="dark"] .hm-row-pb { background: rgba(255,255,255,.08); }
 /* 「今後は表示しない」の戻し方（2026-11-12）: リンクの下に小さく・押した直後は進み具合の行の上に短い知らせ（4秒・押せる所をふさがない） */
 .rd-break-note { margin: -6px 0 0; font-size: 12px; color: var(--rd-muted); text-align: center; }
 .rd-break-left { margin: 0 0 2px; font-size: 13px; font-weight: 600; color: var(--rd-muted); text-align: center; } /* 「単語を学ぶ」の区切りの残りの語数（続けるの上・事実の数だけ・2026-11-14） */
+/* 2026-12-12 動線の簡略化 案A（A-4）: 区切りの3つの数・明日の数・同じ大きさの2ボタン・下の行（4択クイズで確かめる／観に行く） */
+.rd-break-counts { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.rd-break-count { display: inline-flex; align-items: baseline; gap: 5px; padding: 5px 12px; border-radius: 99px; font-size: 13px; box-shadow: inset 0 0 0 1px var(--rd-tile-line, transparent); }
+.rd-break-count b { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rd-break-count.t-easy { --rd-tile-line: var(--rd-easy-line); background: var(--rd-easy-bg); color: var(--rd-easy-sub); } .rd-break-count.t-easy b { color: var(--rd-easy-ink); }
+.rd-break-count.t-hard { --rd-tile-line: var(--rd-hard-line); background: var(--rd-hard-bg); color: var(--rd-hard-sub); } .rd-break-count.t-hard b { color: var(--rd-hard-ink); }
+.rd-break-count.t-fail { --rd-tile-line: var(--rd-fail-line); background: var(--rd-fail-bg); color: var(--rd-fail-sub); } .rd-break-count.t-fail b { color: var(--rd-fail-ink); }
+.rd-break-tomorrow { margin: 0; font-size: 13px; color: var(--rd-muted); text-align: center; }
+.rd-break-tomorrow b { color: var(--rd-ink); font-weight: 700; }
+.rd-break .rd-btn-same { height: 54px; font-size: 16px; }
+.rd-break-links { width: 100%; max-width: 560px; display: flex; flex-direction: column; }
+.rd-break-link { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 0 4px; border: 0; border-top: 1px solid var(--rd-line); background: none; color: var(--rd-ink); font-family: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; }
+.rd-break-link span { font-size: 18px; color: var(--rd-muted); }
 .rc-break-toast-wrap { position: relative; height: 0; z-index: 5; }
 .rc-break-toast {
   position: absolute; left: 50%; top: 2px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px);
