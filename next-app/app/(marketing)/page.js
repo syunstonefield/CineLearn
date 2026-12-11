@@ -21,7 +21,7 @@ const LP = CURATION_ON
       featP1: 'Chrome拡張機能を使えば、字幕に表示される単語をクリックして、その場で辞書を開けます。',
       featP: '辞書検索と意味の確認から保存まで、その場で済みます。保存した語はその話の単語リストに残り、「★ 覚えたい」を押した語は単語帳にも入ります。',
       popupBtns: '<button class="popup-save">✓ 保存</button><button class="popup-save popup-star">★ 覚えたい</button>',
-      storeCaption: 'Netflix・Prime Video の字幕をクリックで保存。予習・復習は Web アプリで。',
+      storeCaption: 'Netflix・Prime Video の字幕をクリックで保存。カード・クイズ・復習は Web アプリで。',
       popupNote: '← 字幕の単語をクリック',
       step3P: '動画を再生し、字幕に表示される単語をクリック。辞書ポップアップの「✓ 保存」でその話の単語リストに残り、「★ 覚えたい」で単語帳にも入ります。',
       psBtns: '<button class="ps">✓ 保存</button><button class="ps ps-star">★ 覚えたい</button>',
@@ -31,7 +31,7 @@ const LP = CURATION_ON
       featP1: 'Chrome拡張機能を使えば、字幕に表示される単語をクリックするだけで保存。',
       featP: '辞書検索・意味確認・単語帳への追加がワンアクションで完了します。',
       popupBtns: '<button class="popup-save">✓ 単語帳に保存</button>',
-      storeCaption: 'Netflix・Prime Video の字幕をクリックで単語帳へ。予習・復習は Web アプリで。',
+      storeCaption: 'Netflix・Prime Video の字幕をクリックで単語帳へ。カード・クイズ・復習は Web アプリで。',
       popupNote: '← 字幕をクリックするだけ',
       step3P: '動画を再生し、字幕に表示される単語をクリックするだけ。辞書ポップアップが表示され、ワンクリックで単語帳に保存できます。',
       psBtns: '<button class="ps">✓ 単語帳に保存</button>',
@@ -103,7 +103,7 @@ const MARKUP = `
         </div>
         <div class="shot-peek-t">次に出てくる単語</div>
         <div class="shot-peek" lang="en">litigation・leverage・subpoena <em>ほか</em></div>
-        <div class="shot-btn">単語を学ぶ<small>12枚</small></div>
+        <div class="shot-btn">カードでめくる</div>
         <div class="shot-free">学ばなくても、いつでも観られます</div>
       </div>
       <div class="shot shot-b">
@@ -176,7 +176,7 @@ const MARKUP = `
           <div class="vs-icon">${lineIcon('target')}</div>
           <div>
             <div class="vs-title">CineLearnのアプローチ</div>
-            <div class="vs-desc">観る前に単語を学ぶ → 止めずに観る → 次の日から復習</div>
+            <div class="vs-desc">観る前にカードでめくる → 止めずに観る → 次の日から復習</div>
           </div>
         </div>
       </div>
@@ -200,7 +200,7 @@ const MARKUP = `
         <div class="step-num">2</div>
         <div class="step-icon">${lineIcon('openBook')}</div>
         <h3>単語を学んでドラマへ</h3>
-        <p>「単語を学ぶ」でカードに1枚ずつ答えたら、あとは再生ボタンを押してストーリーを楽しむだけ。答えた単語は、次の日からの復習に並びます。</p>
+        <p>「カードでめくる」で1枚ずつ答えたら、あとは再生ボタンを押してストーリーを楽しむだけ。答えた単語は、次の日からの復習に並びます。</p>
       </div>
       <div class="step-card">
         <div class="step-num">3</div>
@@ -226,7 +226,7 @@ const MARKUP = `
           <p>
             これから観るエピソードの字幕を AI が読み、
             設定した英語のレベルに合わせて、知っていそうな単語を外し、その話で大事な単語だけを選びます。
-            <strong style="color:var(--text)">観る前に単語を学んでおけば、再生中は止めずにドラマを楽しめます。予習しなくても、観るのはいつでも自由です。</strong>
+            <strong style="color:var(--text)">観る前に単語を学んでおけば、再生中は止めずにドラマを楽しめます。学ばなくても、観るのはいつでも自由です。</strong>
           </p>
         </div>
         <div class="feat-visual">
@@ -476,7 +476,7 @@ const MARKUP = `
           <h3>Chrome Web Store で「Chrome に追加」</h3>
           <p>Chrome Web Store の CineLearn ページを開き、「Chrome に追加」を押すだけ。zip の解凍やデベロッパーモードの設定は不要です（Edge など他の Chromium 系ブラウザも同じ手順）。</p>
           <a href="${STORE_URL}" target="_blank" rel="noopener" class="btn-primary install-cta">Chrome Web Store で追加（無料）</a>
-          <div class="note"><strong>PC の Chrome / Edge 専用。</strong>スマホは Web アプリで、単語を学ぶ・復習・クイズに対応しています。スマホの方は <a href="/app">/app で作品を選んで</a>始めてください。</div>
+          <div class="note"><strong>PC の Chrome / Edge 専用。</strong>スマホは Web アプリで、カード・4択クイズ・復習に対応しています。スマホの方は <a href="/app">/app で作品を選んで</a>始めてください。</div>
         </div>
         <div class="illus">
           <div class="illus-bar">
@@ -501,7 +501,7 @@ const MARKUP = `
         <div>
           <span class="step-badge">STEP 2</span>
           <h3>Web アプリにログインする</h3>
-          <p>拡張機能で集めた単語をアプリに届けるには<strong>ログインが必須</strong>です（ローカルのみの利用は予習・復習向け）。ログインすると単語・履歴がスマホ・PC・拡張機能で同期されます。</p>
+          <p>拡張機能で集めた単語をアプリに届けるには<strong>ログインが必須</strong>です（ローカルのみの利用はカード・復習向け）。ログインすると単語・履歴がスマホ・PC・拡張機能で同期されます。</p>
           <a href="/app" class="btn-outline install-cta">アプリを開いてログイン →</a>
           <div class="note"><strong>${lineIcon('warning')} STEP 3 の前に必ず一度ログイン。</strong>拡張機能がこの画面からログインを自動で引き継ぎます（拡張側での入力は不要です）。</div>
         </div>
@@ -601,7 +601,7 @@ const MARKUP = `
       </details>
       <details class="faq-item">
         <summary>スマホだけでも使えますか？</summary>
-        <p>はい。Web アプリは、スマホのブラウザで作品を選んで、単語を学ぶ・復習・クイズができます。字幕の単語をクリックして保存する拡張機能は、PC の Chrome / Edge 専用です。</p>
+        <p>はい。Web アプリは、スマホのブラウザで作品を選んで、カード・4択クイズ・復習ができます。字幕の単語をクリックして保存する拡張機能は、PC の Chrome / Edge 専用です。</p>
       </details>
       <details class="faq-item">
         <summary>動画は CineLearn の中で観られますか？</summary>
