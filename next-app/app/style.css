@@ -6589,7 +6589,7 @@ html[data-theme="dark"] .vr-wrap {
 .vr-legend { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.5; color: var(--vr-muted); }
 .vr-legend div { display: flex; gap: 8px; }
 .vr-legend dt { flex: none; width: 5.6em; display: flex; align-items: center; gap: 6px; font-weight: 600; }
-.vr-legend dd { margin: 0; min-width: 0; word-break: keep-all; overflow-wrap: anywhere; } /* 折り返しは「、」の後で */
+.vr-legend dd { margin: 0; min-width: 0; word-break: keep-all; overflow-wrap: anywhere; flex-wrap: wrap; } /* 折り返しは「、」の後で */
 
 .vr-today {
   width: 100%;
@@ -7953,7 +7953,7 @@ html.cl-intro-lock .modal-overlay { z-index: 1160; }
 .intro-level-range { font-size: 13px; color: var(--in-mute); flex: none; }
 /* 目安の1行と「迷ったらここ」（オーナー決定 2026-11-13） */
 .intro-level-btn { flex-wrap: wrap; row-gap: 4px; }
-.intro-level-hint { flex: 1 0 100%; font-size: 12px; color: var(--in-soft); line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; } /* 名前と点の下に幅いっぱい */
+.intro-level-hint { flex: 1 0 100%; font-size: 12px; color: var(--in-soft); line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; flex-wrap: wrap; } /* 名前と点の下に幅いっぱい */
 .intro-level-pick { margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-style: normal; font-size: 12px; font-weight: 700; color: var(--in-brown-dk); background: color-mix(in srgb, var(--in-brown) 14%, transparent); vertical-align: 2px; }
 /* 拡張機能のスライド: スマホだけ「PC で開くリンクを送る」（オーナー決定 2026-11-13） */
 .intro-ext-share { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 14px; }
@@ -8784,7 +8784,8 @@ html[data-theme="dark"] .gen-flow-t { color: #c9a77f; }
 /* 丸と丸のあいだの細い線 */
 .gen-flow-steps li + li::before { content: ''; position: absolute; top: 11px; right: calc(50% + 16px); width: calc(100% - 32px); height: 1.5px; background: var(--border); }
 .gen-flow-n { width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; border: 1.5px solid var(--border); background: var(--surface); color: var(--text-muted); }
-.gen-flow-l { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; line-height: 1.3; white-space: nowrap; }
+.gen-flow-l { display: inline-flex; align-items: center; justify-content: center; gap: 3px; max-width: 100%; padding: 0 4px; font-size: 13px; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; flex-wrap: wrap; }
+/* 狭い時は2行まで（2026-12-12 iPhone で3つの文字が横に重なった不具合）。言葉の途中では切らない（keep-all）・各段の幅から出ない */
 .gen-flow-l .li-ic { width: 13px; height: 13px; color: var(--green); }
 .gen-flow-s { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
 .gen-flow-steps li.is-on { color: var(--accent); }
