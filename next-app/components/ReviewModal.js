@@ -1051,7 +1051,7 @@ function ReviewCard({ word: w, marks, idx, total, flipped, retryMode, onFlip, on
 }
 
 // 10枚でひと区切りの画面（オーナー決定 2026-11-12・見本 reports/review-card-ui-2026-11-12/mock.html）。
-//   2026-12-12 動線の簡略化 案A（見本 reports/flow-simplify-2026-12-12/ の A-4）: 題は「N枚 めくりました」・ここまでに答えた語の
+//   2026-12-12 動線の簡略化 案A（見本 reports/flow-simplify-2026-12-12/ の A-4）: 題は「N枚 学習しました」（2026-12-12 オーナー決定で「めくりました」から変更）・ここまでに答えた語の
 //   知らなかった／うろ覚え／知ってた の数・明日の数（0 は出さない）・同じ大きさの「つづける」「ここまでにする」・
 //   下の行「4択クイズで確かめる」「観に行く」（カード＝cardDeck の時だけ・行き先は②の onFinish の go）。
 //   残りの数・「あと○語」は出さない（罪悪感UI禁止）。答えた分は reviewWord で記録済み。
@@ -1066,7 +1066,7 @@ function ReviewBreak({ count, sub, answered = [], ratings = {}, onContinue, onSt
   return (
     <div className="rd rd-break">
       <div className="rd-body">
-        <DoneHero title={`${count}枚 めくりました`} sub={sub || undefined} />
+        <DoneHero title={`${count}枚 学習しました`} sub={sub || undefined} />
         <div className="rd-break-counts">
           {counts.map(([cls, label, v]) => (
             <span key={cls} className={'rd-break-count ' + cls}>
