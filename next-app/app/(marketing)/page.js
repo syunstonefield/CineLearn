@@ -103,7 +103,7 @@ const MARKUP = `
         </div>
         <div class="shot-peek-t">次に出てくる単語</div>
         <div class="shot-peek" lang="en">litigation・leverage・subpoena <em>ほか</em></div>
-        <div class="shot-btn">カードでめくる</div>
+        <div class="shot-btn">カードで学習</div>
         <div class="shot-free">学ばなくても、いつでも観られます</div>
       </div>
       <div class="shot shot-b">
@@ -176,7 +176,7 @@ const MARKUP = `
           <div class="vs-icon">${lineIcon('target')}</div>
           <div>
             <div class="vs-title">CineLearnのアプローチ</div>
-            <div class="vs-desc">観る前にカードでめくる → 止めずに観る → 次の日から復習</div>
+            <div class="vs-desc">観る前にカードで学習 → 止めずに観る → 次の日から復習</div>
           </div>
         </div>
       </div>
@@ -199,8 +199,8 @@ const MARKUP = `
       <div class="step-card">
         <div class="step-num">2</div>
         <div class="step-icon">${lineIcon('openBook')}</div>
-        <h3>カードでめくって、ドラマへ</h3>
-        <p>「カードでめくる」で1枚ずつ答えたら、あとは再生ボタンを押してストーリーを楽しむだけ。答えた単語は、次の日からの復習に並びます。</p>
+        <h3>カードで学習して、ドラマへ</h3>
+        <p>「カードで学習」で1枚ずつ答えたら、あとは再生ボタンを押してストーリーを楽しむだけ。答えた単語は、次の日からの復習に並びます。</p>
       </div>
       <div class="step-card">
         <div class="step-num">3</div>
