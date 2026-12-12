@@ -161,7 +161,7 @@ export function CardHome({
 }
 
 // 終わりの画面（動線の簡略化 案A・2026-12-12 オーナー決定）: 区切りの「ここまでにする」・✕・全部めくり終えた時は同じ画面。
-//   「N枚 めくりました」＋ 知らなかった／うろ覚え／知ってた の数（その回の始めからの累計・counts が無い時は出さない）＋ 明日の数（0は出さない）。
+//   「N枚 学習しました」＋ 知らなかった／うろ覚え／知ってた の数（その回の始めからの累計・counts が無い時は出さない）＋ 明日の数（0は出さない）。
 //   ボタン「単語リストにもどる」（濃い色）・行「4択クイズで確かめる」「観に行く」「ホームへ」。全部めくり終えた時だけ題を「この話のカードは、今日はここまでです」に。
 //   罪悪感UI禁止: 「知らなかった」を赤で強調しない（3つとも同じ淡い札）。残りの数は出さない。
 export function CardDone({ count, counts = null, allDone = false, tomorrow, tomorrowWord = null, onList, onQuiz, onWatch, onHome }) {
@@ -181,10 +181,10 @@ export function CardDone({ count, counts = null, allDone = false, tomorrow, tomo
         {allDone ? (
           <>
             <h2 className="ch-done-title ch-done-title-all">この話のカードは、今日はここまでです</h2>
-            <p className="ch-done-n">{count}枚 めくりました</p>
+            <p className="ch-done-n">{count}枚 学習しました</p>
           </>
         ) : (
-          <h2 className="ch-done-title">{count}枚 めくりました</h2>
+          <h2 className="ch-done-title">{count}枚 学習しました</h2>
         )}
         {counts && <DoneCounts counts={counts} />}
         {tomorrow > 0 && (

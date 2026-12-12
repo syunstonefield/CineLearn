@@ -386,7 +386,7 @@ export default function VocabScreen() {
   useLayoutEffect(() => {
     if (!justGenerated) return;
     if (!drama || phase !== 'vocab' || !sortedVocab.length) return;
-    // リストができた直後は単語リストを出す（動線の簡略化 案A・2026-12-12 オーナー決定）。カードは下の帯の「カードでめくる」から。
+    // リストができた直後は単語リストを出す（動線の簡略化 案A・2026-12-12 オーナー決定）。カードは下の帯の「カードで学習」から。
     setCardDone(null);
     setView('list');
     setJustGenerated(false);
@@ -2559,7 +2559,7 @@ export default function VocabScreen() {
                 disabled={deckNum.due + deckNum.fresh === 0}
                 onClick={() => startCards()}
               >
-                <span className="vs-bar-main">カードでめくる</span>
+                <span className="vs-bar-main">カードで学習</span>
                 <span className="vs-bar-sub">
                   {deckNum.due + deckNum.fresh === 0 ? '今日はここまで' : 'いつでもやめられる'}
                 </span>
