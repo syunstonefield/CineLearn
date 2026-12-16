@@ -386,10 +386,13 @@ export default function VocabScreen() {
   useLayoutEffect(() => {
     if (!justGenerated) return;
     if (!drama || phase !== 'vocab' || !sortedVocab.length) return;
-    // リストができた直後は単語リストを出す（動線の簡略化 案A・2026-12-12 オーナー決定）。カードは下の帯の「カードで学習」から。
+    // リストができた直後は、単語リストの上でカードをすぐ開く（「初回だけ試す」オーナー決定 2026-12-16）。
+    //   中身は帯の「カードで学習」と同じ（startCards）。✕ は終わりの画面を挟まず単語リストへ（firstGen）。
+    //   保存済みのリストを開いた時・2回目からは今のまま（単語リスト）。出せる語が無い時も単語リストのまま。
     setCardDone(null);
     setView('list');
     setJustGenerated(false);
+    startCards({ firstGen: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [justGenerated, phase, sortedVocab]);
 
@@ -1199,7 +1202,8 @@ export default function VocabScreen() {
   //   中身＝lib/cardDeck.js unifiedDeck（復習の期限が来た語→まだ答えていない語・追加した単語も入れる）。枚数の上限なし・10枚ごとに区切り。
   //   all＝「もう一度ぜんぶ見る」（期日に関係なく、出さない語以外を全部）。
   //   終わり（区切りの「ここまでにする」・✕・全部めくり終えた）は同じ終わりの画面（CardDone）。区切りの行は opts.go で行き先を受ける。
-  const startCards = ({ all = false } = {}) => {
+  //   firstGen＝リストを作り終えた直後に自動で開いた回（✕ は終わりの画面を挟まず単語リストへ・2026-12-16）。
+  const startCards = ({ all = false, firstGen = false } = {}) => {
     const deck = unifiedDeck(reviewWords, loadSrs(), todayStr(), { all, dueFn: isDue }).map((w) => ({
       ...w,
       _src: { title: drama.title, season, episode, type: drama.type },
@@ -1214,7 +1218,7 @@ export default function VocabScreen() {
         trackUsage((answered?.length || 0) >= deck.length ? 'learn_done' : 'learn_quit');
         reloadSrs();
         // カードの右上の「単語リスト」＝終わりの画面を挟まず単語リストへ（④の reason: 'list'）
-        if (opts.reason === 'list') {
+        if (opts.reason === 'list' || (firstGen && opts.reason === 'x')) {
           setCardDone(null);
           setView('list');
           return;
