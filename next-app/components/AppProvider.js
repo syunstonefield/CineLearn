@@ -701,7 +701,8 @@ export default function AppProvider({ children }) {
   const openDrama = useCallback((d, _clearService = false, opts) => {
     trackUsage('work_select'); // 利用データ: 作品を選んだ（入口はここに一本化されている）
     setVocabReturn(opts?.returnTo || 'main');
-    vocabStartRef.current = opts?.startView ? { view: opts.startView, cards: !!opts.startCards } : null;
+    // opts.autoGenerate＝まだ単語リストを開いていない話でも「単語リストを作る」を押さずに作る（おまかせ＝共有キャッシュにある話だけ・2026-12-16）
+    vocabStartRef.current = opts?.startView ? { view: opts.startView, cards: !!opts.startCards, gen: !!opts.autoGenerate } : null;
     setDrama(d);
     // #18: この作品で最後に開いていた S/E を復元（無ければ従来どおり S1E1）。
     // 記憶は VocabScreen の loadEpisode → rememberEpisode が myDramas に書く
@@ -763,6 +764,19 @@ export default function AppProvider({ children }) {
   // おすすめカードのタップ → 既存の selectedDrama 形式に変換して openDrama（すぐ単語リストへ）。
   const startFromRecommend = useCallback(
     (item) => openDrama(recommendedToDrama(item, settings.userLevel || 'B1'), true),
+    [openDrama, settings.userLevel]
+  );
+  // おまかせの「この作品ではじめる」（components/OmakaseCard.js・2026-12-16）: シーズン1 第1話の単語リストの上で、カードをすぐ開く（✕ で単語リスト）。
+  //   まだ開いていない話でも「単語リストを作る」を押さずに作る（autoGenerate＝共有キャッシュにある話だけが来る）。ホームとスライドの最後（⑤）で使う。
+  const startFromOmakase = useCallback(
+    (item) =>
+      openDrama(recommendedToDrama(item, settings.userLevel || 'B1'), true, {
+        startView: 'list',
+        startCards: true,
+        autoGenerate: true,
+        season: 1,
+        episode: 1,
+      }),
     [openDrama, settings.userLevel]
   );
 
@@ -1076,6 +1090,7 @@ export default function AppProvider({ children }) {
     takeVocabStart,
     openSearch,
     startFromRecommend,
+    startFromOmakase,
     goHome,
     mounted,
     quizData,

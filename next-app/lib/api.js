@@ -126,6 +126,25 @@ export async function fetchSharedVocab({ tmdbId, season, episode, type }) {
   return r;
 }
 
+// おまかせ（components/OmakaseCard.js）: その話の単語リストが共有キャッシュにもうあるかだけを確かめる（★読むだけ・語は返らない・利用統計は数えない・新しく作らない）。
+//   POST /api/vocab { …, peek:true } → { peek:true, has } （⑦ feat/usage-omakase・2026-12-16）。
+//   不調・429・通信失敗は { has:false, unavailable:true }（「無い」扱い・この回だけ飛ばす）。
+export async function peekSharedVocab({ tmdbId, season = 1, episode = 1, type = 'tv' }) {
+  try {
+    const res = await fetch(`${API_BASE}/api/vocab`, {
+      method: 'POST',
+      headers: apiHeaders(),
+      body: JSON.stringify({ tmdbId, season, episode, type, peek: true }),
+    });
+    if (!res.ok) return { has: false, unavailable: true };
+    const d = (await res.json()) || {};
+    if (d.peek !== true) return { has: false, unavailable: true }; // peek を知らない古いサーバ（語を返されても使わない）
+    return { has: d.has === true, unavailable: !!d.unavailable };
+  } catch {
+    return { has: false, unavailable: true };
+  }
+}
+
 // 初回体験の作品のうち、いま出せるもの（`GET /api/trial-catalog`・2026-11-05・作品・予習部門と合わせた形）。
 //   戻り値: { ok:true, enabled:[tmdbId, …] }（catalog で enabled=true の体験の作品）／失敗は { ok:false, enabled:[] }
 //   画面は ok の時だけ enabled に無い作品を隠す。失敗時は全部出す（vocab-generate 側で blocked になる）。

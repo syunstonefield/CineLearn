@@ -204,6 +204,9 @@ export default function VocabScreen() {
   //   'cards' は終わりの画面（cardDone）を出している時だけ。
   const startViewRef = useRef('list');
   const autoCardsRef = useRef(!!vocabStart?.cards);
+  // おまかせの「この作品ではじめる」から開いた時（vocabStart.gen・2026-12-16）: まだ開いていない話は「単語リストを作る」を押さずに作る。
+  //   共有キャッシュにある話だけが来る（OmakaseCard が peek で確かめる）→ 待ちなし・作り終えたら下の justGenerated でカード（firstGen）。
+  const autoGenRef = useRef(!!vocabStart?.gen);
   // 「学ぶ」の札から開いた時は、カードが開くまで後ろ（読み込み中・単語リスト）を見せない（2026-11-12 オーナー指摘＝一瞬 単語リストが映る）。
   const [autoCover, setAutoCover] = useState(!!vocabStart?.cards);
   const [view, setView] = useState('list');
@@ -401,6 +404,13 @@ export default function VocabScreen() {
   //   単語リストが映る前に開く（useLayoutEffect）＋開くまでは autoCover で後ろを隠す（2026-11-12 オーナー指摘・iPhone）。
   useLayoutEffect(() => {
     if (!autoCardsRef.current) return;
+    if (phase === 'ready' && autoGenRef.current) {
+      autoGenRef.current = false;
+      autoCardsRef.current = false; // カードは作り終えた直後の effect（justGenerated）が開く
+      setAutoCover(false);
+      onGenerate();
+      return;
+    }
     // 単語リストが無い・読めなかった時は隠すのをやめて今の画面を出す（カードは開かない）
     if (phase === 'empty' || phase === 'ready' || phase === 'nosub' || phase === 'error' || phase === 'soon') {
       autoCardsRef.current = false;

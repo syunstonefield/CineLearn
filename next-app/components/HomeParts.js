@@ -10,6 +10,7 @@ import { tmdb } from '@/lib/api';
 import { GENRE_LABELS, levelMark } from '@/lib/recommended';
 import { WEEKDAYS } from '@/lib/journey';
 import { studiedLine } from '@/lib/studiedDays';
+import { OmakaseCard } from './OmakaseCard';
 import { IconSprout, IconClose, IconCheck, IconStar } from './icons/LineIcons';
 
 const HOME_WEEKS = 8; // ホームの学習した日に出す直近の週の数（スマホ 390 の半分の札に収まる数）。記録が短い人は列をその週の数にし、マスの大きさは8週の時のまま（表の幅を CSS で週の数に合わせ、札の真ん中に置く・2026-11-13）
@@ -177,13 +178,15 @@ export function HomeRecord({ learned, mastered, total, grass, onOpenJourney, onO
 }
 
 // 「はじめての人（作品なし）」: することを1つに（作品を探す）＋あなたのレベルに合う作品を検索画面と同じ行の形で3つ（理由の1行つき）。
-export function HomeStart({ items, userLevel, onFind, onPick }) {
+// まだ作品を選んでいない人（2026-12-16 おまかせ・オーナー決定）: いちばん上に「おまかせ」の札（components/OmakaseCard.js）。
+//   「作品を探す」は2番手（枠線のボタン）に下げる・消さない。
+export function HomeStart({ items, userLevel, onFind, onPick, onOmakaseStart }) {
   return (
     <>
-      <section className="hm-card hm-hello" aria-labelledby="hm-hello-h">
-        <h2 id="hm-hello-h">観たい作品を、1つ選びましょう</h2>
-        <p>選んだ話の字幕から、単語リストを作ります。</p>
-        <button type="button" className="btn-primary hm-today-btn" onClick={onFind}>
+      <OmakaseCard userLevel={userLevel} onStart={onOmakaseStart} />
+      <section className="hm-card hm-hello hm-hello-find" aria-label="作品を探す">
+        <p>観たい作品が決まっている</p>
+        <button type="button" className="btn-outline hm-find-btn" onClick={onFind}>
           作品を探す
         </button>
       </section>

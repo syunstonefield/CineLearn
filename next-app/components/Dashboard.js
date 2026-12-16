@@ -92,6 +92,7 @@ export default function Dashboard() {
     reviewVersion,
     cloudVersion,
     startFromRecommend,
+    startFromOmakase,
     openGuide,
     openJourney,
     bumpWordbook,
@@ -886,7 +887,11 @@ export default function Dashboard() {
         )}
 
         {entries.length === 0 ? (
-          <HomeStart items={recommendItems} userLevel={settings.userLevel || 'B1'} onFind={() => openSearch()} onPick={startFromRecommend} />
+          <HomeStart
+            items={recommendItems} userLevel={settings.userLevel || 'B1'} onFind={() => openSearch()}
+            onPick={startFromRecommend}
+            onOmakaseStart={startFromOmakase}
+          />
         ) : (
           <>
             {continueEntries.length > 0 && (

@@ -8955,3 +8955,47 @@ html[data-theme="dark"] .vs-bar-again { color: var(--accent); }
 .ch-done-rows { width: 100%; }
 .vs-bar-note-quiz { margin: -2px 0 4px; justify-content: flex-end; }
 html.cl-vocab-bar #screen-4 .screen-inner { padding-bottom: 0; } /* 帯がいちばん下＝下のタブ分の余白は要らない */
+
+/* おまかせ（components/OmakaseCard.js・2026-12-16 見本 reports/omakase-2026-12-16）: ホームのまだ作品を選んでいない人のいちばん上の札と、下から出る札。
+   ポスター・ロゴは出さない（文字だけ・法務 A）。押せる所は全部 44px 以上。 */
+.om-card h2 { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.45; }
+.om-card > p { margin: 4px 0 0; font-size: 13px; color: var(--text-soft); }
+.om-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.om-chip {
+  min-height: 44px; padding: 0 16px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+  color: var(--text); background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--border));
+}
+.om-chip:hover { border-color: var(--accent); }
+.om-main { display: block; margin-top: 14px; min-height: 48px; font-size: 15px; }
+.hm-hello-find p { margin: 0; font-size: 13px; color: var(--text-muted); }
+.btn-outline {
+  display: block; width: 100%; min-height: 48px; margin-top: 10px; border-radius: 10px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+  color: var(--text); background: var(--surface); border: 1.5px solid var(--btn-main-bg);
+}
+.btn-outline:hover:not(:disabled) { background: color-mix(in srgb, var(--btn-main-bg) 6%, var(--surface)); }
+.btn-outline:disabled { opacity: 0.45; cursor: default; }
+
+.om-shade {
+  position: fixed; inset: 0; z-index: 1300; display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(0, 0, 0, 0.45); animation: svcSheetFade .2s ease;
+}
+.om-sheet {
+  width: 100%; max-width: 460px; max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain;
+  background: var(--surface); color: var(--text); border-radius: 18px 18px 0 0;
+  padding: 10px 18px calc(16px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.18); animation: svcSheetUp .25s ease;
+}
+@media (prefers-reduced-motion: reduce) { .om-sheet, .om-shade { animation: none; } }
+.om-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-right: -10px; }
+.om-from { margin: 0; font-size: 13px; color: var(--text-muted); }
+.om-x { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; background: none; color: var(--text-muted); cursor: pointer; border-radius: 10px; }
+.om-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 2px 0 0; font-size: 20px; font-weight: 700; line-height: 1.35; }
+.om-lv { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--text-soft); background: var(--surface2); border: 1px solid var(--border); }
+.om-reason { margin: 8px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--text-soft); }
+.om-ep { margin: 6px 0 0; font-size: 13px; color: var(--text-muted); }
+.om-body.is-loading .om-title, .om-body.is-loading .om-reason { opacity: 0.45; }
+.om-start { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 14px; min-height: 56px; font-size: 15px; }
+.om-start-sub { font-size: 11.5px; font-weight: 500; opacity: 0.85; }
+.om-sheet .om-other { margin-top: 10px; min-height: 48px; font-size: 15px; font-weight: 600; color: var(--text); border: 1.5px solid var(--btn-main-bg); border-radius: 10px; background: var(--surface); }
+.om-sheet .om-other:disabled { opacity: 0.45; cursor: default; }
+.om-fine { margin-top: 12px; }

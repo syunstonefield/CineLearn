@@ -7,26 +7,26 @@
 //   （TMDB のあらすじや配信サービスの紹介文は写さない・俳優名は出さない・「1話約○分」は TMDB の値が変わったら直す）。
 //   2026-11-10 法務確認済みの短い版（オーナー選択）。
 export const RECOMMENDED = [
-  { title: 'Friends', tmdbId: 1668, ja: 'フレンズ', level: ['A2', 'B1'], services: ['Netflix', 'U-NEXT'], genre: 'Comedy', reason: 'ニューヨークの友人6人の日常。アメリカ英語の日常会話が中心' },
-  { title: 'Modern Family', tmdbId: 1421, ja: 'モダン･ファミリー', level: ['A2', 'B1'], services: ['Netflix', 'Disney+', 'Hulu'], genre: 'Comedy', reason: '3つの家族の日常を描くコメディ。家族の会話が多い' },
-  { title: 'Emily in Paris', tmdbId: 82596, ja: 'エミリー、パリへ行く', level: ['A2', 'B1'], services: ['Netflix'], genre: 'Romance', reason: 'パリで働くアメリカ人が主人公。仕事と恋愛の会話が中心' },
-  { title: 'The Good Place', tmdbId: 66573, ja: 'グッド・プレイス', level: ['B1'], services: ['Netflix'], genre: 'Comedy', reason: '死後の世界が舞台。哲学や倫理の話題も。1話約22分' },
-  { title: 'Brooklyn Nine-Nine', tmdbId: 48891, ja: 'ブルックリン・ナイン-ナイン', level: ['B1'], services: ['Netflix', 'Amazon Prime'], genre: 'Comedy', reason: '警察署が舞台の職場コメディ。同僚どうしのくだけた会話' },
-  { title: 'Never Have I Ever', tmdbId: 100883, ja: '私の"初めて"日記', level: ['A2', 'B1'], services: ['Netflix'], genre: 'Comedy', reason: '高校生が主人公。学校と家庭の会話、若者の言い方が多い' },
-  { title: 'Suits', tmdbId: 37680, ja: 'SUITS/スーツ', level: ['B2', 'C1'], services: ['Netflix', 'Amazon Prime'], genre: 'Legal', reason: '法律事務所が舞台。ビジネスの会話と法律の用語が多い' },
-  { title: 'Stranger Things', tmdbId: 66732, ja: 'ストレンジャー・シングス 未知の世界', level: ['B1', 'B2'], services: ['Netflix'], genre: 'Sci-Fi', reason: '1980年代のアメリカの町が舞台。子どもたちの会話と当時の言い回し' },
-  { title: 'The Crown', tmdbId: 65494, ja: 'ザ・クラウン', level: ['B2', 'C1'], services: ['Netflix'], genre: 'Historical Drama', reason: 'エリザベス2世の時代の歴史ドラマ。改まったイギリス英語' },
-  { title: 'Sex Education', tmdbId: 81356, ja: 'セックス・エデュケーション', level: ['B1', 'B2'], services: ['Netflix'], genre: 'Comedy', reason: 'イギリスの高校が舞台。生徒どうしの会話が中心' },
-  { title: 'The Office', tmdbId: 2316, ja: 'ジ・オフィス', level: ['B1', 'B2'], services: ['Netflix', 'Amazon Prime'], genre: 'Comedy', reason: '会社の支店が舞台の職場コメディ。皮肉や冗談の多い会話' },
-  { title: 'Ted Lasso', tmdbId: 97546, ja: 'テッド・ラッソ：破天荒コーチがゆく', level: ['B2'], services: ['Apple TV+'], genre: 'Comedy', reason: 'イギリスのサッカーチームが舞台。米英両方の英語が出てくる' },
-  { title: 'Gossip Girl', tmdbId: 1395, ja: 'ゴシップガール', level: ['B1', 'B2'], services: ['Netflix', 'U-NEXT'], genre: 'Romance', reason: 'ニューヨークの高校生が主人公。若者の会話と改まった場面の会話' },
-  { title: "Grey's Anatomy", tmdbId: 1416, ja: 'グレイズ・アナトミー', level: ['B2', 'C1'], services: ['Netflix', 'Disney+', 'Hulu'], genre: 'Medical', reason: 'シアトルの病院が舞台。医療の用語と医師どうしの会話' },
-  { title: 'Breaking Bad', tmdbId: 1396, ja: 'ブレイキング・バッド', level: ['B2', 'C1'], services: ['Netflix'], genre: 'Crime Thriller', reason: '化学の教師が主人公の犯罪ドラマ。家庭から緊迫した場面まで' },
-  { title: 'Sherlock', tmdbId: 19885, ja: 'SHERLOCK／シャーロック', level: ['C1'], services: ['Netflix', 'U-NEXT'], genre: 'Crime Thriller', reason: '現代のロンドンが舞台の推理ドラマ。推理の場面は早口。1話約90分' },
-  { title: 'House of Cards', tmdbId: 1425, ja: 'ハウス・オブ・カード 野望の階段', level: ['C1'], services: ['Netflix'], genre: 'Political Drama', reason: 'ワシントンの政界が舞台。政治の用語と改まった言い方' },
-  { title: 'Better Call Saul', tmdbId: 60059, ja: 'ベター・コール・ソウル', level: ['B2', 'C1'], services: ['Netflix'], genre: 'Legal', reason: '弁護士が主人公の犯罪ドラマ。法律の用語と交渉の場面' },
-  { title: 'Mad Men', tmdbId: 1104, ja: 'マッドメン', level: ['C1'], services: ['Amazon Prime', 'Apple TV+'], genre: 'Drama', reason: '1960年代の広告会社が舞台。仕事の会話と大人の改まった言い方' },
-  { title: 'The Big Bang Theory', tmdbId: 1418, ja: 'ビッグバン★セオリー ギークなボクらの恋愛法則', level: ['B1', 'B2'], services: ['Netflix', 'U-NEXT'], genre: 'Comedy', reason: '科学者の友人たちのコメディ。科学の用語も。1話約22分' },
+  { title: 'Friends', tmdbId: 1668, ja: 'フレンズ', level: ['A2', 'B1'], services: ['Netflix', 'U-NEXT'], genre: 'Comedy', omakase: 'laugh', reason: 'ニューヨークの友人6人の日常。アメリカ英語の日常会話が中心' },
+  { title: 'Modern Family', tmdbId: 1421, ja: 'モダン･ファミリー', level: ['A2', 'B1'], services: ['Netflix', 'Disney+', 'Hulu'], genre: 'Comedy', omakase: 'laugh', reason: '3つの家族の日常を描くコメディ。家族の会話が多い' },
+  { title: 'Emily in Paris', tmdbId: 82596, ja: 'エミリー、パリへ行く', level: ['A2', 'B1'], services: ['Netflix'], genre: 'Romance', omakase: 'romance', reason: 'パリで働くアメリカ人が主人公。仕事と恋愛の会話が中心' },
+  { title: 'The Good Place', tmdbId: 66573, ja: 'グッド・プレイス', level: ['B1'], services: ['Netflix'], genre: 'Comedy', omakase: 'laugh', reason: '死後の世界が舞台。哲学や倫理の話題も。1話約22分' },
+  { title: 'Brooklyn Nine-Nine', tmdbId: 48891, ja: 'ブルックリン・ナイン-ナイン', level: ['B1'], services: ['Netflix', 'Amazon Prime'], genre: 'Comedy', omakase: 'laugh', reason: '警察署が舞台の職場コメディ。同僚どうしのくだけた会話' },
+  { title: 'Never Have I Ever', tmdbId: 100883, ja: '私の"初めて"日記', level: ['A2', 'B1'], services: ['Netflix'], genre: 'Comedy', omakase: 'romance', reason: '高校生が主人公。学校と家庭の会話、若者の言い方が多い' },
+  { title: 'Suits', tmdbId: 37680, ja: 'SUITS/スーツ', level: ['B2', 'C1'], services: ['Netflix', 'Amazon Prime'], genre: 'Legal', omakase: 'work', reason: '法律事務所が舞台。ビジネスの会話と法律の用語が多い' },
+  { title: 'Stranger Things', tmdbId: 66732, ja: 'ストレンジャー・シングス 未知の世界', level: ['B1', 'B2'], services: ['Netflix'], genre: 'Sci-Fi', omakase: 'mystery', reason: '1980年代のアメリカの町が舞台。子どもたちの会話と当時の言い回し' },
+  { title: 'The Crown', tmdbId: 65494, ja: 'ザ・クラウン', level: ['B2', 'C1'], services: ['Netflix'], genre: 'Historical Drama', omakase: null, reason: 'エリザベス2世の時代の歴史ドラマ。改まったイギリス英語' },
+  { title: 'Sex Education', tmdbId: 81356, ja: 'セックス・エデュケーション', level: ['B1', 'B2'], services: ['Netflix'], genre: 'Comedy', omakase: 'laugh', reason: 'イギリスの高校が舞台。生徒どうしの会話が中心' },
+  { title: 'The Office', tmdbId: 2316, ja: 'ジ・オフィス', level: ['B1', 'B2'], services: ['Netflix', 'Amazon Prime'], genre: 'Comedy', omakase: 'laugh', reason: '会社の支店が舞台の職場コメディ。皮肉や冗談の多い会話' },
+  { title: 'Ted Lasso', tmdbId: 97546, ja: 'テッド・ラッソ：破天荒コーチがゆく', level: ['B2'], services: ['Apple TV+'], genre: 'Comedy', omakase: 'laugh', reason: 'イギリスのサッカーチームが舞台。米英両方の英語が出てくる' },
+  { title: 'Gossip Girl', tmdbId: 1395, ja: 'ゴシップガール', level: ['B1', 'B2'], services: ['Netflix', 'U-NEXT'], genre: 'Romance', omakase: 'romance', reason: 'ニューヨークの高校生が主人公。若者の会話と改まった場面の会話' },
+  { title: "Grey's Anatomy", tmdbId: 1416, ja: 'グレイズ・アナトミー', level: ['B2', 'C1'], services: ['Netflix', 'Disney+', 'Hulu'], genre: 'Medical', omakase: 'work', reason: 'シアトルの病院が舞台。医療の用語と医師どうしの会話' },
+  { title: 'Breaking Bad', tmdbId: 1396, ja: 'ブレイキング・バッド', level: ['B2', 'C1'], services: ['Netflix'], genre: 'Crime Thriller', omakase: 'mystery', reason: '化学の教師が主人公の犯罪ドラマ。家庭から緊迫した場面まで' },
+  { title: 'Sherlock', tmdbId: 19885, ja: 'SHERLOCK／シャーロック', level: ['C1'], services: ['Netflix', 'U-NEXT'], genre: 'Crime Thriller', omakase: 'mystery', reason: '現代のロンドンが舞台の推理ドラマ。推理の場面は早口。1話約90分' },
+  { title: 'House of Cards', tmdbId: 1425, ja: 'ハウス・オブ・カード 野望の階段', level: ['C1'], services: ['Netflix'], genre: 'Political Drama', omakase: 'work', reason: 'ワシントンの政界が舞台。政治の用語と改まった言い方' },
+  { title: 'Better Call Saul', tmdbId: 60059, ja: 'ベター・コール・ソウル', level: ['B2', 'C1'], services: ['Netflix'], genre: 'Legal', omakase: 'work', reason: '弁護士が主人公の犯罪ドラマ。法律の用語と交渉の場面' },
+  { title: 'Mad Men', tmdbId: 1104, ja: 'マッドメン', level: ['C1'], services: ['Amazon Prime', 'Apple TV+'], genre: 'Drama', omakase: 'work', reason: '1960年代の広告会社が舞台。仕事の会話と大人の改まった言い方' },
+  { title: 'The Big Bang Theory', tmdbId: 1418, ja: 'ビッグバン★セオリー ギークなボクらの恋愛法則', level: ['B1', 'B2'], services: ['Netflix', 'U-NEXT'], genre: 'Comedy', omakase: 'laugh', reason: '科学者の友人たちのコメディ。科学の用語も。1話約22分' },
 ];
 
 // ユーザーのレベルで絞り込み、最大6件返す（ホームのおすすめ列）。
@@ -165,4 +165,46 @@ export function matchRecommended(query, items = RECOMMENDED, limit = 5) {
 
 export function findRecommendedById(tmdbId, items = RECOMMENDED) {
   return items.find((d) => d.tmdbId === tmdbId) || null;
+}
+
+// ── おまかせ（ホームのまだ作品を選んでいない人の札・components/OmakaseCard.js・オーナー決定 2026-12-16） ──
+// ジャンルの札は4つ。作品ごとの振り分けは RECOMMENDED の omakase（固定の印）。null はジャンルに入れず「おまかせで選ぶ」（全部から）にだけ出す。
+//   法務（ジャンル版 A）: ブランド名・会社名を出さない・難しさの札（「やさしい英語」など）を作らない・ポスターは出さない・有料で特定の作品を出さない。
+export const OMAKASE_GENRES = [
+  { key: 'laugh', label: '笑える' },
+  { key: 'romance', label: '恋愛・青春' },
+  { key: 'work', label: '仕事・法律' },
+  { key: 'mystery', label: '事件・ナゾ' },
+];
+
+export function omakaseGenreLabel(key) {
+  return OMAKASE_GENRES.find((g) => g.key === key)?.label || '';
+}
+
+function shuffled(list, rand) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// 確かめる順の候補。genreKey が null なら全部の作品から。
+//   ・missing（S1E1 の単語リストが共有キャッシュに無かった tmdbId）は出さない。
+//   ・まだ出していない作品を先に。その中でユーザーのレベルに合う作品を先に（同じ組の中はばらばら）。
+//   ・全部出し終えたら、出した順の古い方から回し直す。直前に出した作品（shown の最後）は続けて出さない。
+export function omakaseOrder(genreKey, userLevel, { shown = [], missing = [], rand = Math.random, items = RECOMMENDED } = {}) {
+  const skip = new Set(missing);
+  const pool = items.filter((d) => !skip.has(d.tmdbId) && (!genreKey || d.omakase === genreKey));
+  const last = shown[shown.length - 1];
+  const seen = new Set(shown);
+  const fresh = pool.filter((d) => !seen.has(d.tmdbId));
+  const fit = fresh.filter((d) => d.level.includes(userLevel));
+  const rest = fresh.filter((d) => !d.level.includes(userLevel));
+  // 回し直しは「いちばん前に出した」作品から（同じ作品を何度出しても、最後に出した時で並べる）
+  const again = pool
+    .filter((d) => seen.has(d.tmdbId) && d.tmdbId !== last)
+    .sort((a, b) => shown.lastIndexOf(a.tmdbId) - shown.lastIndexOf(b.tmdbId));
+  return [...shuffled(fit, rand), ...shuffled(rest, rand), ...again];
 }
